@@ -9,6 +9,9 @@
 /* VOICE ruhig, sonnig, praktisch: ein Reisebegleiter für die Hosentasche, der auch ohne Netz funktioniert
    COLOUR Sand-Weiß, Lagune #0f5257 dominant, Koralle für Warnungen und Aktionen, Sonnengelb für Hervorhebungen
    LAYOUT eine Spalte bis 680 px, Tab-Leiste unten, Formulare als Blatt von unten */
+:root{--sea:#d8eaee;--land:#f3ecdc;--route:#0f5257;--future:#8a9a97}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sea:#10292e;--land:#22322f;--route:#7fd0c8;--future:#5d716e}}
+:root[data-theme=dark]{--sea:#10292e;--land:#22322f;--route:#7fd0c8;--future:#5d716e}
 :root{color-scheme:light;--bg:#fbf8f2;--ink:#17302f;--mute:#5f706d;--line:#e6dfd0;--card:#fff;--teal:#0f5257;--tealInk:#f6efe0;--soft:#e7f1ef;--coral:#d9573b;--sun:#f2b544;--ok:#2f8a57;--warn:#b86e0b;--bad:#c23b3b}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1a1b;--ink:#e8efec;--mute:#98aca8;--line:#23393a;--card:#132526;--teal:#11676d;--tealInk:#f6efe0;--soft:#1a3133;--coral:#f07a5e;--sun:#f2c062;--ok:#5cc28a;--warn:#e9a443;--bad:#f07070}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1a1b;--ink:#e8efec;--mute:#98aca8;--line:#23393a;--card:#132526;--teal:#11676d;--tealInk:#f6efe0;--soft:#1a3133;--coral:#f07a5e;--sun:#f2c062;--ok:#5cc28a;--warn:#e9a443;--bad:#f07070}
@@ -114,6 +117,39 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}
 .leg{font-size:13px;color:var(--mute);margin:10px 0 -4px 18px;padding-left:12px;border-left:2px dashed var(--line)}
 .card.off{opacity:.62;border-style:dashed}
 [id^="day-"]{scroll-margin-top:84px}
+.map{display:block;width:100%;height:auto;border-radius:12px;background:var(--sea);touch-action:manipulation}
+.map .land{fill:var(--land);stroke:var(--line);stroke-width:1.2;stroke-linejoin:round}
+.map .lbl{fill:var(--mute);font:600 22px system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.75}
+.map .nm{fill:var(--ink);font:600 22px system-ui,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:6px}
+.map .seg-past{stroke:var(--route);stroke-width:4.5;fill:none;stroke-linecap:round}
+.map .seg-fut{stroke:var(--future);stroke-width:3.5;fill:none;stroke-linecap:round;opacity:.9}
+.map .dot{stroke:var(--card);stroke-width:3}
+.map .num{fill:#fff;font:700 18px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .numf{fill:var(--ink);font:700 18px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .pulse{fill:none;stroke:var(--coral);stroke-width:4;animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@media (prefers-reduced-motion:reduce){.map .pulse{animation:none}}
+.mapzoom{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:12px;margin-top:10px;max-height:70vh}
+.mapzoom .map{width:260%;max-width:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;min-height:32px;color:var(--ink);cursor:pointer}
+.legend b{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--teal);color:#fff;font-size:11px;text-align:center;margin-right:4px}
+.legend .fut b{background:var(--card);color:var(--ink);border:1.5px solid var(--future)}
+.legend .now b{background:var(--coral)}
+.seg.sm button{min-height:34px;font-size:13px;padding:0 8px}
+.climgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.climgrid div{background:var(--soft);border-radius:10px;padding:8px;text-align:center}
+.climgrid b{display:block;font-size:16px}
+.climgrid span{font-size:12px;color:var(--mute)}
+.bars{display:block;width:100%;height:auto;margin-top:8px}
+.bars text{font:11px system-ui,sans-serif;fill:var(--mute);text-anchor:middle}
+.wxrow{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch}
+.wx{flex:0 0 auto;min-width:74px;background:var(--soft);border-radius:12px;padding:8px 6px;text-align:center;font-size:12px}
+.wx .e{font-size:22px;display:block}
+.wx b{display:block;font-size:13px}
+.wx span{display:block}
+.facts{margin:6px 0 0;padding-left:18px}
+.facts li{margin:6px 0;line-height:1.45}
 .bad{color:var(--bad)}
 .atts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
 .att{border:1px solid var(--line);border-radius:12px;background:var(--soft);height:88px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:12px;text-align:center;padding:4px;color:var(--ink)}
@@ -298,6 +334,7 @@ const SPEC = {
     { k: 'nights', l: 'Nächte', type: 'number', def: 2 }, { k: 'region', l: 'Region / Insel', type: 'text', ph: 'z. B. Bali' },
     { k: 'maps', l: 'Adresse oder Karten-Link', type: 'text', full: 1 },
     { k: 'guide', l: 'Reiseführer-Link (optional)', type: 'text', full: 1 },
+    { k: 'geo', l: 'Koordinaten für die Karte (Breite, Länge)', type: 'text', full: 1, ph: 'z. B. -8.507, 115.263 (in Google Maps lange drücken)' },
     { k: 'note', l: 'Notiz', type: 'textarea', full: 1 }] },
   book: { title: 'Buchung', fields: () => [
     { k: 'kind', l: 'Art', type: 'select', opts: kindOpts(), def: 'hotel' }, { k: 'status', l: 'Status', type: 'select', opts: statusOpts(), def: 'booked' },
@@ -626,7 +663,9 @@ function vHeute() {
   let plan = '';
   if (ph.phase === 'during') {
     const ev = dayEvents(d);
-    plan = `<div class="card"><header><h3>Heute geplant</h3><button class="btn sm" data-act="dayplan">Tagesplan</button></header>${ev.length ? `<ul class="list">${ev.map(evRow).join('')}</ul>` : '<p class="hint">Nichts geplant. Ein freier Tag. 🌴</p>'}</div>`;
+    const stH = stopOn(d), wH = stH ? wxDay(stH, d) : null, cH = stH && !wH ? climOf(stH, d) : null;
+    plan = `<div class="card"><header><h3>Heute geplant</h3><button class="btn sm" data-act="dayplan">Tagesplan</button></header>
+      ${wH ? `<div class="row" style="margin-bottom:6px"><span class="grow">${esc(wxText(wH))}${wH.uv != null ? ' · UV ' + Math.round(wH.uv) : ''}</span><span class="mini">${esc(wmo(wH.code)[1])}</span></div>` : cH ? `<div class="mini" style="margin-bottom:6px">Üblich im ${MONTHS[cH.m]}: ${esc(climLine(stH))}</div>` : ''}${ev.length ? `<ul class="list">${ev.map(evRow).join('')}</ul>` : '<p class="hint">Nichts geplant. Ein freier Tag. 🌴</p>'}</div>`;
   }
 
   // Unterkunft heute (oder erste Nacht vor der Reise)
@@ -679,8 +718,9 @@ function vHeute() {
 
 /* ---------- Ansicht: Route ---------- */
 function vRoute() {
-  const seg = `<div class="seg" style="margin-top:12px"><button data-act="routeMode" data-m="stops" aria-pressed="${S.routeMode !== 'days'}">Stationen</button><button data-act="routeMode" data-m="days" aria-pressed="${S.routeMode === 'days'}">Tagesplan</button></div>`;
-  return seg + (S.routeMode === 'days' ? vTage() : vStations());
+  const m = S.routeMode || 'stops';
+  const seg = `<div class="seg" style="margin-top:12px">${[['stops', 'Stationen'], ['days', 'Tagesplan'], ['wx', 'Wetter']].map(([k, l]) => `<button data-act="routeMode" data-m="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>`;
+  return seg + (m === 'days' ? vTage() : m === 'wx' ? vWetter() : mapCard() + vStations());
 }
 function vStations() {
   const t = trip(), st = stopsSched();
@@ -705,6 +745,7 @@ function vStations() {
     return legHtml + `<div class="card ${off ? 'off' : ''}" ${now ? 'style="border-color:var(--teal);border-width:2px"' : ''}>
       <div class="row"><div class="grow" data-act="showStop" data-id="${s.id}"><div class="hint">${off ? 'optional · nicht im Plan' : s.arr ? fd(s.arr) + ' – ' + fd(s.dep) : 'Station ' + (i + 1)}${s.region ? ' · ' + esc(s.region) : ''}${now ? ' · <b style="color:var(--teal)">jetzt</b>' : ''}</div><h3>${esc(s.name)}</h3></div>
         <button class="btn sm" data-act="nights" data-id="${s.id}" data-d="-1" aria-label="Eine Nacht weniger">−</button><b class="num" style="min-width:26px;text-align:center">${s.n}</b><button class="btn sm" data-act="nights" data-id="${s.id}" data-d="1" aria-label="Eine Nacht mehr">+</button></div>
+      ${!off && !s.fly && climLine(s) ? `<div class="mini" style="margin-top:4px">${esc(climLine(s))}</div>` : ''}
       ${bs.length ? `<ul class="list" style="margin-top:6px">${bs.map((b) => bookRow(b, true)).join('')}</ul>` : ''}
       <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
         ${!hasStay && !off ? '<span class="badge warn">Unterkunft nicht gebucht</span>' : ''}
@@ -729,10 +770,12 @@ function showStop(id) {
   openSheet(`<div class="hint">${s.n ? (s.arr ? fd(s.arr, 1) + ' – ' + fd(s.dep, 1) + ' · ' : '') + plural(s.n, 'Nacht', 'Nächte') : 'optional · 0 Nächte'}${s.region ? ' · ' + esc(s.region) : ''}</div><h2>${esc(s.name)}</h2>
     ${lg && lg.mode ? `<p class="leg" style="margin:8px 0 0">Anreise von ${esc(lg.from)}: ${esc(lg.mode)}${lg.h ? ', ca. ' + nf(lg.h, lg.h % 1 ? 1 : 0) + ' Std.' : ''}${lg.tip ? '<br><span class="mini">' + esc(lg.tip) + '</span>' : ''}</p>` : ''}
     ${s.note ? `<p class="pre" style="margin-top:10px">${linkify(s.note)}</p>` : ''}
+    ${(() => { if (!s.arr || !s.n) return ''; const ws = []; for (let k = 0; k <= s.n; k++) { const dd = addDays(s.arr, k), w = wxDay(s, dd); if (w) ws.push(wxChip(w, dd)); } return ws.length ? `<h3 style="margin-top:14px">Vorhersage</h3><div class="wxrow">${ws.join('')}</div>` : ''; })()}
     <div class="btns">${s.maps ? `<a class="btn sm" href="${esc(mapsUrl(s.maps))}" target="_blank" rel="noopener">🗺️ Karte</a>` : ''}${s.guide ? `<a class="btn sm" href="${esc(s.guide)}" target="_blank" rel="noopener">📖 Reiseführer</a>` : ''}
       <button class="btn sm" data-act="nights" data-id="${s.id}" data-d="-1" data-keep="1">− Nacht</button><button class="btn sm" data-act="nights" data-id="${s.id}" data-d="1" data-keep="1">+ Nacht</button></div>
     ${bs.length ? `<h3 style="margin-top:14px">Buchungen</h3><ul class="list">${bs.map((b) => bookRow(b, true)).join('')}</ul>` : ''}
     ${days.length && s.arr ? `<h3 style="margin-top:14px">Tag für Tag</h3><ul class="list">${days.map(([k, d, xs]) => `<li class="li"><div class="ic" style="font-size:14px;font-weight:700">${k}</div><div class="main"><div class="sub">${fd(d)}</div>${xs.length ? xs.map((x) => `<div class="ttl" data-act="form" data-t="idea" data-id="${x.id}">${(DTYPE[x.dtype] || ['💡'])[0]} ${esc(x.name)}${x.time ? ' · ' + x.time : ''}</div>`).join('') : '<div class="ttl muted">frei</div>'}</div></li>`).join('')}</ul>` : ''}
+    ${s.fly ? '' : factsBox(s) + climBox(s)}
     ${wishes.length ? `<h3 style="margin-top:14px">Ideen</h3><ul class="list">${wishes.map((x) => `<li class="li ${x.done ? 'done' : ''}"><div class="main" data-act="form" data-t="idea" data-id="${x.id}"><div class="ttl">${esc(x.name)}</div><div class="sub">${esc(x.cat || '')}${x.like0 || x.like1 ? ' · ♥ ' + esc([x.like0 ? pname(0) : '', x.like1 ? pname(1) : ''].filter(Boolean).join(' und ')) : ''}</div></div><button class="btn sm like" data-act="like" data-id="${x.id}" data-keep="1" aria-pressed="${!!x['like' + me()]}" aria-label="Gefällt mir">${x['like' + me()] ? '♥' : '♡'}</button></li>`).join('')}</ul>` : ''}
     <div class="btns">${s.fly ? '' : `<button class="btn" data-act="form" data-t="book" data-preset='${esc(JSON.stringify({ kind: 'hotel', stop: s.id, start: s.arr ? s.arr + 'T14:00' : '', end: s.dep ? s.dep + 'T11:00' : '' }))}'>+ Unterkunft</button>`}<button class="btn" data-act="form" data-t="idea" data-preset='${esc(JSON.stringify({ stop: s.id }))}'>+ Idee</button></div>
     <div class="btns"><button class="btn pri" data-act="form" data-t="stop" data-id="${s.id}">Bearbeiten</button><button class="btn" data-act="closeSheet">Schließen</button></div>`);
@@ -1194,6 +1237,21 @@ const ACT = {
   delAtt: (d) => { if (!confirmTwice('att' + d.id)) return; const a = get(d.id); remove(d.id); IDB.del(d.id).catch(() => {}); toast('Anhang gelöscht'); if (a) reopenParent(a.of); },
   nights: (d) => { const s = get(d.id); if (!s) return; patch(d.id, { nights: Math.max(0, (Number(s.nights) || 0) + Number(d.d)) }); SCHED = null; syncAuto(); if (d.keep) showStop(d.id); },
   showStop: (d) => showStop(d.id),
+  mapView: (d) => { S.mapView = d.m; render(); },
+  mapZoom: () => {
+    const view = S.mapView || 'route';
+    openSheet(`<h2>Karte</h2><p class="hint">Mit dem Finger verschieben, Station antippen für Details.</p><div class="mapzoom" id="mapZoom">${mapSvg(view, true)}</div>
+      <div class="seg sm" style="margin-top:10px">${[['welt', 'Welt'], ['route', 'Route'], ['bali', 'Bali']].map(([k, l]) => `<button data-act="mapViewZ" data-m="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>
+      <div class="btns"><button class="btn" data-act="closeSheet">Schließen</button></div>`);
+    const z = $('#mapZoom');
+    if (z) { const cur = z.querySelector('.pulse') || z.querySelector('.dot'); if (cur) { const bb = z.getBoundingClientRect(), cb = cur.getBoundingClientRect(); z.scrollLeft += cb.left - bb.left - bb.width / 2; z.scrollTop += cb.top - bb.top - bb.height / 2; } }
+  },
+  mapViewZ: (d) => { S.mapView = d.m; ACT.mapZoom(); },
+  wxLoad: async () => {
+    if (!navigator.onLine) { toast('Kein Internet. Die gespeicherte Vorhersage bleibt.'); return; }
+    toast('Lade Vorhersage …');
+    try { const n = await fetchWx(); toast('Vorhersage für ' + plural(n, 'Ort', 'Orte') + ' geladen'); render(); } catch (e) { toast('Laden fehlgeschlagen: ' + e.message); }
+  },
   ideaMode: (d) => { S.ideaMode = d.m; render(); },
   bookFilterGo: (d) => { S.bookFilter = d.f; go('buch'); },
   bplan: () => bplanForm(),
@@ -1275,6 +1333,201 @@ document.addEventListener('input', (e) => {
   else $('#convIdr').value = t.value === '' ? '' : nf(v * rate, 0);
 });
 
+/* ---------- Orte: Koordinaten, Klima, Wissenswertes ---------- */
+const SEEDD = () => window.RP_SEED || {};
+const placeOf = (s) => ((SEEDD().places || {})[s.id]) || {};
+function geoOf(s) {
+  if (s && s.geo) {
+    const m = String(s.geo).match(/(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)/);
+    if (m) { const a = parseFloat(m[1]), b = parseFloat(m[2]); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return [a, b]; }
+  }
+  return placeOf(s || {}).geo || null;
+}
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MON3 = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+// Klimaregion: aus den Startdaten oder die nächstgelegene bekannte Region
+function climKeyOf(s) {
+  const k = s.clim || placeOf(s).clim;
+  if (k) return k;
+  const g = geoOf(s);
+  if (!g) return null;
+  let best = null, bd = 1e9;
+  for (const p of Object.values(SEEDD().places || {})) if (p.geo && p.clim) { const dd = (p.geo[0] - g[0]) ** 2 + (p.geo[1] - g[1]) ** 2; if (dd < bd) { bd = dd; best = p.clim; } }
+  return bd < 4 ? best : null; // nur in der Nähe (gut 200 km)
+}
+function climOf(s, dateStr) {
+  const k = climKeyOf(s), C = k && (SEEDD().clim || {})[k];
+  if (!C) return null;
+  const d = dateStr || s.arr || trip().start || today();
+  const m = Number(d.slice(5, 7)) - 1;
+  return { C, m, tmax: C.tmax[m], tmin: C.tmin[m], sun: C.sun[m], rd: C.rd[m], mm: C.mm[m], sea: C.sea ? C.sea[m] : null };
+}
+const rainIcon = (rd) => (rd <= 3 ? '☀️' : rd <= 8 ? '🌤' : rd <= 14 ? '🌦' : '🌧');
+function climLine(s) {
+  const c = climOf(s);
+  if (!c) return '';
+  return `${rainIcon(c.rd)} ${c.tmax} °C / ${c.tmin} °C · ${c.sun} Std. Sonne · ${plural(c.rd, 'Regentag', 'Regentage')}${c.sea != null ? ' · Meer ' + c.sea + ' °C' : ''}`;
+}
+function climBox(s) {
+  const c = climOf(s);
+  if (!c) return '';
+  const W = 300, bw = W / 12, max = Math.max(...c.C.rd, 1);
+  const bars = c.C.rd.map((v, i) => { const h = Math.max(2, (v / max) * 46); return `<rect x="${i * bw + 3}" y="${52 - h}" width="${bw - 6}" height="${h}" rx="3" fill="${i === c.m ? 'var(--coral)' : 'var(--line)'}"/><text x="${i * bw + bw / 2}" y="66">${MON3[i]}</text>`; }).join('');
+  return `<h3 style="margin-top:14px">Klima im ${MONTHS[c.m]} · ${esc(c.C.name)}</h3>
+    <div class="climgrid"><div><b>${c.tmax} °C</b><span>Tag</span></div><div><b>${c.tmin} °C</b><span>Nacht</span></div><div><b>${c.sun} Std.</b><span>Sonne pro Tag</span></div>
+    <div><b>${c.rd}</b><span>Tage mit Regen</span></div><div><b>${c.mm} mm</b><span>Regen im Monat</span></div><div><b>${c.sea != null ? c.sea + ' °C' : '–'}</b><span>Meer</span></div></div>
+    <svg class="bars" viewBox="0 0 ${W} 70" role="img" aria-label="Tage mit Regen pro Monat">${bars}</svg>
+    <p class="mini" style="margin:2px 0 0">Tage mit etwas Regen pro Monat, euer Reisemonat in Rot. Langjährige Mittelwerte: ${esc((SEEDD().sources || {}).clim || '')}.</p>`;
+}
+function factsBox(s) {
+  const P = placeOf(s);
+  if (!P.facts && !P.food) return '';
+  return `<h3 style="margin-top:14px">Wissenswertes</h3>${P.facts ? `<ul class="facts">${P.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${P.food ? `<p style="margin:8px 0 0">🍽 <b>Probieren:</b> ${esc(P.food)}</p>` : ''}<p class="mini" style="margin:6px 0 0">Quellen: ${esc((SEEDD().sources || {}).facts || '')}</p>`;
+}
+
+// Wettervorhersage (Open-Meteo, kostenlos, ohne Konto). Wird bei Internet geladen und offline zwischengespeichert.
+const WX_KEY = 'rp-wx';
+const WMO = { 0: ['☀️', 'Klar'], 1: ['🌤', 'Meist klar'], 2: ['⛅', 'Teils bewölkt'], 3: ['☁️', 'Bedeckt'], 45: ['🌫', 'Nebel'], 48: ['🌫', 'Nebel'], 51: ['🌦', 'Niesel'], 53: ['🌦', 'Niesel'], 55: ['🌦', 'Niesel'], 61: ['🌧', 'Leichter Regen'], 63: ['🌧', 'Regen'], 65: ['🌧', 'Starker Regen'], 80: ['🌦', 'Schauer'], 81: ['🌦', 'Schauer'], 82: ['⛈', 'Heftige Schauer'], 95: ['⛈', 'Gewitter'], 96: ['⛈', 'Gewitter'], 99: ['⛈', 'Gewitter'] };
+const wmo = (c) => WMO[c] || (c >= 56 && c <= 67 ? ['🌧', 'Regen'] : c >= 71 && c <= 86 ? ['🌨', 'Schnee'] : ['🌡', 'Wetter']);
+function wxCache() { try { return JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch (e) { return null; } }
+const geoKey = (g) => g[0].toFixed(2) + ',' + g[1].toFixed(2);
+function wxDay(s, d) {
+  const g = geoOf(s), c = wxCache();
+  if (!g || !c || !c.data) return null;
+  const D = c.data[geoKey(g)];
+  if (!D || !D.time) return null;
+  const i = D.time.indexOf(d);
+  if (i < 0) return null;
+  return { code: D.weather_code[i], tmax: Math.round(D.temperature_2m_max[i]), tmin: Math.round(D.temperature_2m_min[i]), pop: D.precipitation_probability_max ? D.precipitation_probability_max[i] : null, mm: D.precipitation_sum ? D.precipitation_sum[i] : null, uv: D.uv_index_max ? D.uv_index_max[i] : null, wind: D.wind_speed_10m_max ? Math.round(D.wind_speed_10m_max[i]) : null };
+}
+const wxText = (w) => `${wmo(w.code)[0]} ${w.tmax} °C / ${w.tmin} °C${w.pop != null ? ' · Regen ' + w.pop + ' %' : ''}`;
+function wxChip(w, d) {
+  return `<div class="wx"><span>${fd(d)}</span><span class="e">${wmo(w.code)[0]}</span><b>${w.tmax} °C / ${w.tmin} °C</b><span>${w.pop != null ? w.pop + ' % Regen' : ''}</span>${w.uv != null ? `<span>UV ${Math.round(w.uv)}</span>` : ''}</div>`;
+}
+async function fetchWx() {
+  const locs = {};
+  for (const s of stopsSched()) { const g = geoOf(s); if (g && s.n) locs[geoKey(g)] = g; }
+  const keys = Object.keys(locs);
+  if (!keys.length) throw new Error('Keine Stationen mit Koordinaten');
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + keys.map((k) => locs[k][0]).join(',') + '&longitude=' + keys.map((k) => locs[k][1]).join(',') +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_speed_10m_max&timezone=auto&forecast_days=16';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Wetterdienst antwortet nicht (' + r.status + ')');
+  let j = await r.json();
+  if (!Array.isArray(j)) j = [j];
+  const data = {};
+  keys.forEach((k, i) => { if (j[i] && j[i].daily) data[k] = j[i].daily; });
+  localStorage.setItem(WX_KEY, JSON.stringify({ at: Date.now(), data }));
+  return Object.keys(data).length;
+}
+// Automatisch laden, wenn die Reise in den nächsten 16 Tagen beginnt oder läuft und die Daten älter als 3 Std. sind
+function autoWx() {
+  const t = trip(), d = today(), c = wxCache();
+  if (!t.start || !t.end || !navigator.onLine) return;
+  if (d < addDays(t.start, -16) || d > t.end) return;
+  if (c && Date.now() - c.at < 3 * 3600e3) return;
+  fetchWx().then(() => render()).catch(() => {});
+}
+
+// Karte: drei Ausschnitte, Stationen mit Status, Wege nach Verkehrsmittel
+function mapSvg(view, big) {
+  const M = window.RP_MAP;
+  if (!M || !M[view]) return '';
+  const V = M[view], D = SEEDD();
+  const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const x0 = (V.lon[0] * Math.PI) / 180, sc = V.w / (((V.lon[1] - V.lon[0]) * Math.PI) / 180), yT = merc(V.lat[1]);
+  const P = (g) => [((g[1] * Math.PI) / 180 - x0) * sc, (yT - merc(g[0])) * sc];
+  const kmU = (sc * Math.PI) / 180 / 111.32;
+  const sched = stopsSched(), d = today();
+  const r = view === 'welt' ? 10 : view === 'route' ? 15 : 16;
+  const fs = view === 'route' ? 30 : view === 'bali' ? 26 : 26;
+  // Punkte der aktiven Route (inkl. Flug-Stationen), in der Weltansicht mit Zuhause davor und danach
+  const seq = [];
+  let num = 0;
+  sched.forEach((st, i) => {
+    const g = geoOf(st);
+    if (!g || !st.n) return;
+    if (!st.fly) num++;
+    seq.push({ st, g, xy: P(g), num: st.fly ? 0 : num, leg: legTo(sched, i), past: !!(st.arr && st.arr <= d), now: !!(st.arr && st.arr <= d && d < st.dep) });
+  });
+  if (view === 'welt' && D.home && seq.length) {
+    const t = trip(), hm = { st: { name: D.home.name, id: '' }, g: D.home.geo, xy: P(D.home.geo), num: 0, home: 1 };
+    seq.unshift(Object.assign({}, hm, { past: !!(t.start && t.start <= d) }));
+    seq.push(Object.assign({}, hm, { leg: { mode: '✈' }, past: !!(t.end && t.end <= d) }));
+    seq[1].leg = { mode: '✈' };
+  }
+  let lines = '';
+  for (let i = 1; i < seq.length; i++) {
+    const a = seq[i - 1].xy, b = seq[i].xy, mode = (seq[i].leg && seq[i].leg.mode) || '';
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 2) continue;
+    const cls = seq[i].past ? 'seg-past' : 'seg-fut';
+    const fly = /✈/.test(mode) && !/⛴|🛥|Boot/.test(mode.split('✈')[0] || '') ? true : /✈/.test(mode);
+    const boat = /⛴|🛥|Boot/.test(mode) && !fly;
+    if (fly) {
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], k = 0.18;
+      lines += `<path class="${cls}" stroke-dasharray="10 8" d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx - dy * k).toFixed(1)},${(my + dx * k).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}"/>`;
+    } else {
+      lines += `<path class="${cls}" ${boat ? 'stroke-dasharray="2 7"' : ''} d="M${a[0].toFixed(1)},${a[1].toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)}"/>`;
+    }
+  }
+  // Optionale Stationen (0 Nächte) als graue Ringe
+  let opt = '';
+  sched.forEach((st) => { const g = geoOf(st); if (g && !st.n && !st.fly) { const [x, y] = P(g); opt += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r * 0.6}" fill="var(--card)" stroke="var(--future)" stroke-width="2.5" stroke-dasharray="3 3" data-act="showStop" data-id="${st.id}"/>`; } });
+  // Stationen: gleiche Orte zusammenfassen
+  const groups = {};
+  for (const q of seq) { const k = q.xy.map((v) => Math.round(v / 3)).join(','); (groups[k] = groups[k] || []).push(q); }
+  let dots = '', names = '';
+  for (const g of Object.values(groups)) {
+    const [x, y] = g[0].xy;
+    const now = g.some((q) => q.now), past = g.every((q) => q.past) && !now, home = g[0].home, fly = g.every((q) => q.st.fly);
+    const nums = g.map((q) => q.num).filter(Boolean);
+    const id = (g.find((q) => q.st.id && !q.st.fly) || g[0]).st.id;
+    const fill = home ? 'var(--ink)' : now ? 'var(--coral)' : past ? 'var(--route)' : 'var(--card)';
+    const rr = fly || home ? r * 0.7 : r;
+    if (now) dots += `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}"/>`;
+    dots += `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="${fill}" ${!past && !now && !home ? 'stroke="var(--future)" stroke-width="3"' : ''} ${id ? `data-act="showStop" data-id="${id}"` : ''}/>`;
+    if (nums.length && view !== 'welt') dots += `<text class="${past || now ? 'num' : 'numf'}" x="${x.toFixed(1)}" y="${(y + 0.5).toFixed(1)}" style="font-size:${nums.length > 1 ? r * 1.05 : r * 1.3}px">${nums.join('·')}</text>`;
+    else if (fly && view !== 'welt') dots += `<text class="${past || now ? 'num' : 'numf'}" x="${x.toFixed(1)}" y="${(y + 0.5).toFixed(1)}" style="font-size:${r}px">✈</text>`;
+    const showName = view === 'bali' ? !fly : view === 'welt' ? home || g.some((q) => q.st.id === 'st-anreise') : x > 300 && !fly;
+    if (showName) {
+      const label = home ? g[0].st.name : view === 'welt' ? 'Bali' : g.map((q) => q.st.name).filter((v, i, arr) => arr.indexOf(v) === i)[0].replace(/ \(nach Tour\)/, '');
+      const right = x < V.w - 160;
+      names += `<text class="nm" x="${(x + (right ? r + 6 : -r - 6)).toFixed(1)}" y="${(y - r - 4).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}" style="font-size:${fs}px">${esc(label)}</text>`;
+    }
+  }
+  const islets = view === 'welt' ? '' : (D.islets || []).map(([la, lo, km]) => { const [x, y] = P([la, lo]); return `<circle class="land" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(3, km * kmU).toFixed(1)}"/>`; }).join('');
+  const LBL = { route: [['Bali', -8.36, 115.0], ['Lombok', -8.62, 116.25], ['Sumbawa', -8.75, 117.75], ['Flores', -8.7, 120.15], ['Java', -8.05, 114.3]], bali: [['Bali', -8.36, 115.05], ['Lombok', -8.55, 116.22], ['Nusa Penida', -8.8, 115.55]], welt: [['Europa', 46, 24], ['Afrika', 8, 20], ['Asien', 48, 92], ['Indonesien', -2.5, 113], ['Australien', -12, 132]] }[view] || [];
+  const lbl = LBL.map(([t, la, lo]) => { const [x, y] = P([la, lo]); return `<text class="lbl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font-size:${fs - 4}px">${t}</text>`; }).join('');
+  return `<svg class="map" viewBox="0 0 ${V.w} ${V.h}" role="img" aria-label="Karte der Route" ${big ? '' : 'data-act="mapZoom"'}><path class="land" d="${V.d}"/>${islets}${lbl}${lines}${opt}${dots}${names}</svg>`;
+}
+function mapCard() {
+  if (!window.RP_MAP) return '';
+  const view = S.mapView || 'route', sched = stopsSched(), d = today();
+  let num = 0;
+  const chips = sched.filter((s) => s.n && !s.fly).map((s) => { num++; const now = s.arr && s.arr <= d && d < s.dep, past = s.dep && s.dep <= d; return `<button class="${now ? 'now' : past ? '' : 'fut'}" data-act="showStop" data-id="${s.id}"><b>${num}</b>${esc(s.name)}${s.arr ? ' · ' + fd(s.arr) : ''}</button>`; }).join('');
+  const noGeo = sched.filter((s) => s.n && !s.fly && !geoOf(s)).length;
+  return `<div class="card"><div class="row" style="gap:8px"><h3 class="grow" style="margin:0">Karte</h3><div class="seg sm" style="flex:0 0 auto">${[['welt', 'Welt'], ['route', 'Route'], ['bali', 'Bali']].map(([k, l]) => `<button data-act="mapView" data-m="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div></div>
+    <div style="margin-top:8px">${mapSvg(view)}</div>
+    <div class="legend">${chips}</div>
+    <p class="mini" style="margin:8px 0 0">● besucht · <span style="color:var(--coral)">●</span> jetzt · ○ kommt noch · gestrichelt Flug · gepunktet Boot. Antippen zum Vergrößern.${noGeo ? ` ${plural(noGeo, 'Station', 'Stationen')} ohne Koordinaten (Station bearbeiten).` : ''} Karte: Natural Earth.</p></div>`;
+}
+function vWetter() {
+  const c = wxCache(), t = trip(), d = today();
+  const stops = stopsSched().filter((s) => s.n && !s.fly);
+  const inWin = t.start && d >= addDays(t.start, -16) && d <= t.end;
+  let h = `<div class="card"><header><h3>Vorhersage</h3><button class="btn sm" data-act="wxLoad">${c ? 'Aktualisieren' : 'Laden'}</button></header>
+    <p class="hint" style="margin:4px 0 0">${c ? 'Stand ' + new Date(c.at).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr, offline gespeichert.' : 'Noch nicht geladen.'} Die Vorhersage reicht 16 Tage voraus und braucht Internet (z. B. WLAN im Hotel). ${inWin ? 'Die App lädt sie automatisch, sobald Netz da ist.' : 'Für eure Reisetage gibt es sie ab ' + (t.start ? fd(addDays(t.start, -16), 1) : '16 Tagen vor Abflug') + ', bis dahin zählen die Klimawerte.'} Daten: Open-Meteo.</p></div>`;
+  for (const s of stops) {
+    const days = [];
+    if (s.arr) for (let k = 0; k <= s.n; k++) { const dd = addDays(s.arr, k); const w = wxDay(s, dd); if (w) days.push(wxChip(w, dd)); }
+    const cl = climOf(s);
+    h += `<div class="card"><div class="row" data-act="showStop" data-id="${s.id}"><div class="grow"><div class="hint">${s.arr ? fd(s.arr) + ' – ' + fd(s.dep) : ''}${cl ? ' · ' + esc(cl.C.name) : ''}</div><h3>${esc(s.name)}</h3></div></div>
+      ${days.length ? `<div class="wxrow">${days.join('')}</div>` : ''}
+      ${cl ? `<div class="mini" style="margin-top:6px">Klima im ${MONTHS[cl.m]}: ${esc(climLine(s))} · ${cl.mm} mm Regen im Monat</div>` : '<p class="hint">Keine Klimadaten. Koordinaten bei der Station eintragen.</p>'}</div>`;
+  }
+  return h + `<p class="mini" style="margin:8px 4px">Klimawerte: ${esc((SEEDD().sources || {}).clim || '')}.</p>`;
+}
+
 /* ---------- Startdaten aus dem Planer (src/seed.js) ---------- */
 function seedRecs() {
   const D = window.RP_SEED;
@@ -1297,23 +1550,39 @@ function seedRecs() {
 function loadSeed() {
   const D = window.RP_SEED;
   if (!D) return 0;
+  const V = D.v || 1;
   const t = get('trip') || { id: 'trip', t: 'trip' }, diff = {};
   for (const [k, v] of Object.entries(D.trip)) if (t[k] === undefined || t[k] === '') diff[k] = v;
   if (Object.keys(diff).length) put(Object.assign({}, t, diff));
   let n = 0;
-  const ins = (r) => { if (S.recs[r.id]) return; const fu = {}; for (const k of Object.keys(r)) if (k !== 'id' && k !== 't') fu[k] = 1; S.recs[r.id] = Object.assign({}, r, { u: 1, by: 'seed', fu }); n++; };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ins = (r) => {
+    const ex = S.recs[r.id];
+    if (!ex) { const fu = {}; for (const k of Object.keys(r)) if (k !== 'id' && k !== 't') fu[k] = V; S.recs[r.id] = Object.assign({}, r, { u: V, by: 'seed', fu }); n++; return; }
+    if (ex.del) return;
+    // Felder, die ihr nie geändert habt (Zeitstempel kleiner als die Version), auf den neuen Stand bringen
+    const fu = Object.assign({}, ex.fu || {});
+    let ch = false;
+    for (const k of Object.keys(r)) {
+      if (k === 'id' || k === 't') continue;
+      const ts = has(fu, k) ? fu[k] : has(ex, k) ? (ex.u || 0) : -1;
+      if (ts < V && JSON.stringify(ex[k]) !== JSON.stringify(r[k])) { ex[k] = r[k]; fu[k] = V; ch = true; }
+    }
+    if (ch) { ex.fu = fu; ex.u = Math.max(ex.u || 0, V); n++; }
+  };
   const recs = seedRecs();
   recs.filter((r) => r.t !== 'book').forEach(ins);
   SCHED = null;
   const sched = stopsSched(), tr = trip();
   recs.filter((r) => r.t === 'book').forEach((b) => ins(Object.assign(b, autoDates(b, sched, tr) || {})));
+  L.seeded = 1;
+  saveLocal();
   saveAll();
   SCHED = null;
   syncAuto();
   changed();
   return n;
 }
-
 /* ---------- Navigation und Rahmen ---------- */
 const SUB = ['ideen', 'tagebuch', 'infos', 'sync', 'einst'];
 const TITLES = { ideen: 'Ideen & Orte', tagebuch: 'Tagebuch', infos: 'Infos & Notfall', sync: 'Abgleich', einst: 'Einstellungen' };
@@ -1352,14 +1621,17 @@ async function init() {
   if (qs.get('today') && /^\d{4}-\d{2}-\d{2}$/.test(qs.get('today'))) S.fakeToday = qs.get('today');
   loadAll();
   applyTheme();
+  // Neue Version der Startdaten: Unverändertes still aktualisieren
+  if ((L.me === 0 || L.me === 1) && (L.seeded || S.recs['st-anreise'])) loadSeed();
   render();
   if (L.me !== 0 && L.me !== 1) onboarding();
   const App = cap('App');
   if (App) {
     App.addListener('backButton', () => { if (!$('#sheet').hidden) closeSheet(); else if (S.view !== 'heute') go(SUB.includes(S.view) ? 'mehr' : 'heute'); else App.exitApp(); });
-    App.addListener('resume', () => render());
+    App.addListener('resume', () => { render(); autoWx(); });
     try { const i = await App.getInfo(); S.version = i.version; render(); } catch (e) {}
   }
+  autoWx();
   if (S.native) { reschedule(); console.log('AT_READY plugins=' + Object.keys(window.Capacitor.Plugins || {}).join(',') + ' nearby=' + !!nearby()); }
 }
 setInterval(() => { if (S.view === 'heute' && $('#sheet').hidden && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);

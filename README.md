@@ -12,9 +12,15 @@ Reisebegleiter für Tom und Susanna als Android-App. Funktioniert offline, die D
 - **Ideen & Orte**: Wunschliste pro Station mit Wichtigkeit, Herzen von beiden, Karten-Link, einplanbar auf einen Tag
 - **Tagebuch**, **Infos & Notfall** (mit Anhängen, z. B. Versicherungskarte), **Erinnerungen** (Check-in, Abfahrt, Storno-Frist, To-dos)
 
+## Karte, Wetter, Wissenswertes
+
+- **Karte** (Route → Stationen): Offline-SVG aus Natural-Earth-Küstenlinien (`src/mapdata.js`, erzeugt mit `tools/make-map.mjs`), Ansichten Welt / Route / Bali. Stationen nach Status (besucht, jetzt, kommt noch), Wege nach Verkehrsmittel. Eigene Stationen erscheinen, sobald Koordinaten eingetragen sind.
+- **Wetter** (Route → Wetter): Klimawerte aller Monate für fünf Regionen (weather2travel.com) offline; Vorhersage über Open-Meteo, sobald Internet da ist (automatisch ab 16 Tagen vor Abflug), offline zwischengespeichert.
+- **Wissenswertes** pro Station: eigene Zusammenfassungen aus Wikipedia, Wikivoyage, UNESCO und indonesia.travel.
+
 ## Startdaten aus dem Excel-Planer
 
-`src/seed.js` enthält die geplante Reise (Abflug Sa 4.9.2027, 20 Nächte): Stationen mit Wegen, Tagesprogramm, Platzhalter-Buchungen mit Preisschätzungen (Mittelklasse), To-dos mit Fristen relativ zum Abflug, Packliste, Dokumente, Notfall-Infos, Sprachführer und Budgetplan (7.275 €). Geladen wird beim ersten Start oder unter Einstellungen. Feste IDs und Zeitstempel 1 sorgen dafür, dass beide Handys identische Einträge haben und eigene Änderungen immer gewinnen. Platzhalter-Buchungen (Status „Idee“) und das Tagesprogramm wandern mit, wenn sich Abflug oder Nächte ändern.
+`src/seed.js` enthält die geplante Reise (Abflug Sa 4.9.2027, 20 Nächte): Stationen mit Wegen, Tagesprogramm, Platzhalter-Buchungen mit Preisschätzungen (Mittelklasse), To-dos mit Fristen relativ zum Abflug, Packliste, Dokumente, Notfall-Infos, Sprachführer und Budgetplan (7.275 €). Geladen wird beim ersten Start oder unter Einstellungen. Feste IDs und Zeitstempel = Version der Startdaten sorgen dafür, dass beide Handys identische Einträge haben und eigene Änderungen immer gewinnen. Bei einer neuen Version (`v` in `seed.js`) werden nur Felder aktualisiert, die ihr nie geändert habt. Platzhalter-Buchungen (Status „Idee“) und das Tagesprogramm wandern mit, wenn sich Abflug oder Nächte ändern.
 
 ## Abgleich
 

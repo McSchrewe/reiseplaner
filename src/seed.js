@@ -30,7 +30,7 @@ window.RP_SEED = (() => {
     'Ubud → Amed': ['🚐 Fahrer', 2.5, ''],
     'Sidemen → Amed': ['🚐 Fahrer', 1.5, 'Stopp am Wasserpalast Tirta Gangga möglich'],
     'Sidemen → Gili Air/Meno': ['🚐 Fahrer + ⛴ Fast Boat', 3.5, 'Über Padang Bai'],
-    'Amed → Gili Air/Meno': ['⛴ Fast Boat', 1.5, 'Nur 1 Boot täglich (9:30 Uhr)'],
+    'Amed → Gili Air/Meno': ['⛴ Fast Boat', 1.5, 'Nur wenige Boote pro Tag, Abfahrt beim Buchen prüfen'],
     'Amed → Labuan Bajo': ['🚐 Fahrer + ✈ Flug', 5, 'Ca. 2,5 h zum Flughafen, Flug ca. 1 h 15 min'],
     'Gili Air/Meno → Labuan Bajo': ['⛴ Boot + 🚐 + ✈ Flug', 6, 'Boot nach Padang Bai, Fahrer zum Flughafen, Flug ca. 1 h 15 min. Puffer einplanen, späten Flug wählen.'],
     'Gili Air/Meno → Nusa Lembongan': ['⛴ Fast Boat', 2.5, 'Direkte Boote je nach Saison'],
@@ -55,7 +55,7 @@ window.RP_SEED = (() => {
     hotel('st-sidemen', 'Sidemen', 70, 4),
     { id: 'bk-transfer-amed', kind: 'transfer', title: 'Fahrer Sidemen → Amed', stop: 'st-amed', auto: 'arr', bcat: 'Transport', note: 'Ca. 1,5 Std. Stopp am Wasserpalast Tirta Gangga möglich.' },
     hotel('st-amed', 'Amed', 60, 3),
-    { id: 'bk-boot-gili', kind: 'boat', title: 'Fast Boat Amed → Gili Air', stop: 'st-gili', auto: 'arr', atime: '09:30', bcat: 'Transport', note: 'Ab Amed fährt nur 1 Boot pro Tag (9:30 Uhr), Fahrt ca. 1,5 Std.' },
+    { id: 'bk-boot-gili', kind: 'boat', title: 'Fast Boat Amed → Gili Air', stop: 'st-gili', auto: 'arr', atime: '09:30', bcat: 'Transport', note: 'Ab Amed fahren nur wenige Boote pro Tag. Abfahrtszeit beim Buchen prüfen (geplant: 9:30 Uhr), Fahrt ca. 1,5 Std.' },
     hotel('st-gili', 'Gili Air / Meno', 75, 4),
     { id: 'bk-boot-padangbai', kind: 'boat', title: 'Boot Gili → Padang Bai + Fahrer zum Flughafen', stop: 'st-lbj1', auto: 'arr', bcat: 'Transport', note: 'Früh starten: Boote sind oft verspätet. Bis Labuan Bajo insgesamt ca. 6 Std.' },
     { id: 'bk-flug-lbj', kind: 'flight', title: 'Flug Denpasar → Labuan Bajo', stop: 'st-lbj1', auto: 'arr', price: 160, cur: 'EUR', bcat: 'Flüge', note: S + '80 € p. P. pro Strecke (hin und zurück 154–161 $, Expedia 2026). Späten Flug wählen, ca. 1 Std. 15 min. Erst buchen, wenn der Tour-Termin steht.' },
@@ -65,7 +65,7 @@ window.RP_SEED = (() => {
     { id: 'bk-flug-dps', kind: 'flight', title: 'Flug Labuan Bajo → Denpasar', stop: 'st-lbj2', auto: 'dep', price: 160, cur: 'EUR', bcat: 'Flüge', note: S + '80 € p. P.' },
     { id: 'bk-transfer-uluwatu', kind: 'transfer', title: 'Fahrer Flughafen → Uluwatu', stop: 'st-uluwatu', auto: 'arr', bcat: 'Transport', note: 'Ca. 45 min.' },
     hotel('st-uluwatu', 'Uluwatu', 90, 3),
-    { id: 'bk-kecak', kind: 'activity', title: 'Kecak-Tanz am Uluwatu-Tempel', stop: 'st-uluwatu', auto: 'arr', aoff: 1, bcat: 'Aktivitäten', note: 'Feuertanz zum Sonnenuntergang an den Klippen. Beginn und Tickets vor Ort prüfen, auf die Affen aufpassen.' },
+    { id: 'bk-kecak', kind: 'activity', title: 'Kecak-Tanz am Uluwatu-Tempel', stop: 'st-uluwatu', auto: 'arr', aoff: 1, bcat: 'Aktivitäten', atime: '18:00', note: 'Feuertanz zum Sonnenuntergang an den Klippen, täglich meist gegen 18 Uhr. Tickets vor Ort, früh da sein für gute Plätze. Auf die Affen aufpassen.' },
     { id: 'bk-transfer-heim', kind: 'transfer', title: 'Fahrer Uluwatu → Flughafen', stop: 'st-heim', auto: 'arr', bcat: 'Transport', note: 'Ca. 1 Std. Mindestens 3 Std. vor Abflug am Flughafen sein.' },
     { id: 'bk-rueckflug', kind: 'flight', title: 'Rückflug Denpasar → Düsseldorf', auto: 'tripEnd', overnight: 1, bcat: 'Flüge', note: 'Preis steckt im Hinflug (hin und zurück).' },
   ];
@@ -86,7 +86,7 @@ window.RP_SEED = (() => {
     ['st-amed', 2, 'hl', 'Schnorcheln am Schiffswrack USAT Liberty in Tulamben'],
     ['st-amed', 3, 'chill', 'Strand, Massage, Sonnenuntergang'],
     ['st-amed', 4, 'chill', 'Sonnenaufgang am Strand, Schnorcheln vor der Haustür'],
-    ['st-gili', 1, 'travel', 'Fast Boat nach Gili (ab Amed 9:30 Uhr, ca. 1,5 Std.), Insel mit dem Fahrrad erkunden'],
+    ['st-gili', 1, 'travel', 'Fast Boat nach Gili (ca. 1,5 Std.), Insel mit dem Fahrrad erkunden'],
     ['st-gili', 2, 'hl', 'Schnorcheln mit Schildkröten'],
     ['st-gili', 3, 'chill', 'Strandtag'],
     ['st-gili', 4, 'chill', 'Strandtag, Sonnenuntergang auf der Westseite'],
@@ -150,7 +150,7 @@ window.RP_SEED = (() => {
     ['Reisepässe prüfen', 'Dokumente', 120, 'Ab Ankunft noch mindestens 6 Monate gültig.'],
     ['Impfstatus prüfen lassen', 'Gesundheit', 60, 'Hausarzt oder reisemedizinische Beratung.'],
     ['Auslandskrankenversicherung abschließen / prüfen', 'Dokumente', 60, 'Ggf. Reiserücktritt dazu. Notrufnummer danach unter Infos eintragen.'],
-    ['Fast Boats buchen', 'Transport', 30, 'Ab Amed fährt nur 1 Boot pro Tag.'],
+    ['Fast Boats buchen', 'Transport', 30, 'Ab Amed fahren nur wenige Boote pro Tag.'],
     ['Fahrer für Bali organisieren', 'Transport', 21, 'Transfers und Ausflugstage (Besakih, Tirta Gangga).'],
     ['e-VOA beantragen', 'Einreise', 14, '500.000 IDR p. P., nur über die offizielle Seite: https://evisa.imigrasi.go.id/'],
     ['Bali-Touristenabgabe online zahlen', 'Einreise', 14, '150.000 IDR p. P., QR-Code in der App anhängen: https://lovebali.baliprov.go.id/'],
@@ -232,8 +232,80 @@ window.RP_SEED = (() => {
     { id: 'inf-einreise', title: '🛂 Einreise', text: 'Reisepass: ab Ankunft noch mind. 6 Monate gültig.\ne-VOA (Visum bei Ankunft, online): 500.000 IDR p. P., nur hier: https://evisa.imigrasi.go.id/\nBali-Touristenabgabe: 150.000 IDR p. P., QR-Code mitnehmen: https://lovebali.baliprov.go.id/\nAll-Indonesia-Ankunftskarte: kostenlos, innerhalb von 3 Tagen vor Ankunft: https://allindonesia.imigrasi.go.id/' },
     { id: 'inf-wissen', title: '🔌 Gut zu wissen', text: '• Steckdosen Typ C/F, 230 V: deutsche Stecker passen, kein Adapter nötig.\n• In ganz Indonesien herrscht Linksverkehr.\n• Leitungswasser nicht trinken, Flaschen- oder Refill-Wasser nutzen.\n• Tempel: Schultern und Knie bedecken, Sarong oft vor Ort ausleihbar.\n• Geben, Nehmen und Essen mit der rechten Hand, die linke gilt als unrein.\n• Kleine Scheine bereithalten: Warungs, Boote, Parkgebühren und Trinkgeld.\n• Zeitzone WITA (UTC+8): im September 6 Std. später als in Deutschland.' },
     { id: 'inf-sprache', title: '🗣 Mini-Sprachführer', text: 'Danke – Terima kasih\nGern geschehen – Sama-sama\nGuten Morgen – Selamat pagi (bis ca. 11 Uhr)\nGuten Tag / Nachmittag – Selamat siang / sore\nGuten Abend – Selamat malam\nEntschuldigung / Darf ich? – Permisi\nTut mir leid – Maaf\nJa / Nein – Ya / Tidak\nWie viel kostet das? – Berapa harganya?\nGeht es etwas günstiger? – Bisa kurang? (auf Märkten üblich, freundlich bleiben)\nNicht scharf, bitte – Tidak pedas, ya\nLecker! – Enak!\nWasser – Air putih\nWo ist die Toilette? – Di mana toilet?\nBitte (Hilfe) – Tolong\nEins, zwei, drei – Satu, dua, tiga' },
-    { id: 'inf-klima', title: '🌦 Klima im September', text: 'Trockenzeit, beste Reisezeit.\nBali (Denpasar): ca. 116 mm Regen, ca. 1 Regentag im Monat.\nLabuan Bajo: ca. 45 mm Regen, ca. 1 Regentag im Monat.\nQuelle: weather2travel.com, langjährige Mittelwerte.' },
+    { id: 'inf-klima', title: '🌦 Klima im September', text: 'Trockenzeit, beste Reisezeit. Langjährige Mittelwerte (Tag / Nacht, Sonne, Tage mit etwas Regen, Meer):\nSüdbali (Uluwatu, Lembongan): 30 °C / 23 °C, 10 Std., 1 Tag, Meer 26 °C\nUbud & Sidemen: 30 °C / 23 °C, 10 Std., 1 Tag\nAmed: 30 °C / 20 °C, 9 Std., 2 Tage, Meer 27 °C\nGilis: 31 °C / 20 °C, 9 Std., 2 Tage, Meer 27 °C\nLabuan Bajo & Komodo: 32 °C / 19 °C, 9 Std., 1 Tag, Meer 27 °C\nSidemen liegt höher: abends spürbar kühler.\nAlle Monate pro Region: Route → Wetter. Quelle: weather2travel.com.' },
+    { id: 'inf-bali', title: '📚 Bali & Indonesien kurz erklärt', text: '• Indonesien besteht aus über 17.000 Inseln. Bali ist knapp 5.800 km² groß (etwa ein Sechstel von NRW) und hat rund 4,4 Mio. Einwohner.\n• Anders als der Großteil Indonesiens ist Bali überwiegend hinduistisch, mit eigener balinesischer Prägung.\n• Subak: Balis genossenschaftliches Bewässerungssystem stammt aus dem 9. Jahrhundert. Wassertempel verteilen das Wasser gemeinschaftlich auf die Reisterrassen. Seit 2012 UNESCO-Welterbe.\n• Dahinter steht das Prinzip Tri Hita Karana: Harmonie zwischen Göttern, Menschen und Natur.\n• Die kleinen Palmblatt-Körbchen mit Blüten vor Häusern und Läden heißen Canang Sari, tägliche Opfergaben. Nicht drauftreten.\n• Viele Balinesen tragen Namen nach der Geburtsfolge: Wayan (1. Kind), Made (2.), Nyoman (3.), Ketut (4.). Danach beginnt es von vorn.\n• Nyepi, das balinesische Neujahr im März, ist ein Tag völliger Stille, selbst der Flughafen schließt. Euch betrifft es im September nicht.\n• Arak (Palmschnaps) nur in Bars oder versiegelt kaufen: Gepanschter Arak hat schon Methanolvergiftungen verursacht.\nQuellen: Wikipedia, Wikivoyage, UNESCO, Stand Nov. 2026' },
     { id: 'inf-kontakte', title: '📇 Unterkünfte & Kontakte', text: 'Fahrer, Bootsanbieter, Unterkünfte: Telefon oder WhatsApp hier sammeln (Nummern werden antippbar).' },
   ];
-  return { trip, stops, legs, books, plan, wish, before, pack, docs, road, infos };
+  // Orte: Koordinaten (Breite, Länge), Klimaregion und Wissenswertes (eigene Zusammenfassung, Quellen unten)
+  const places = {
+    'st-anreise': { geo: [-8.748, 115.167], clim: 'sued' },
+    'st-heim': { geo: [-8.748, 115.167], clim: 'sued' },
+    'st-ubud': { geo: [-8.507, 115.263], clim: 'zentral', facts: [
+      'Gilt seit Langem als kulturelles Herz Balis: Königspalast, Tempel, Tanz, Holzschnitzerei und Malerei.',
+      'Der deutsche Maler und Musiker Walter Spies lebte ab Ende der 1920er in Ubud. Zusammen mit Rudolf Bonnet prägte er in den 1930ern die moderne balinesische Malerei.',
+      'Im Affenwald (Mandala Suci Wenara Wana) leben rund 1.260 Langschwanzmakaken (Stand 2023). Die drei Tempel dort stammen aus der Mitte des 14. Jahrhunderts.',
+      'Der Quelltempel Tirta Empul gehört zur UNESCO-Kulturlandschaft Subak, die Bali seit 2012 als Welterbe auszeichnet.',
+    ], food: 'Bebek Betutu (Ente in Gewürzpaste, stundenlang gegart) und Babi Guling (Spanferkel).' },
+    'st-sidemen': { geo: [-8.468, 115.44], clim: 'zentral', facts: [
+      'Ländliches Tal im Bezirk Karangasem unter dem Agung. Bekannt für Webkunst: Songket ist ein Zeremonialstoff mit Gold- oder Silberfäden, Endek ein Ikat-Stoff. In einigen Werkstätten kann man zusehen.',
+      'Walter Spies zog sich 1932 ins Nachbardorf Iseh zurück, um dem Trubel in Ubud zu entkommen.',
+      'Der Agung (3.031 m) ist Balis höchster Berg und gilt als Abbild des Weltenbergs Meru. Beim Ausbruch 1963 starben über 1.100 Menschen.',
+      'Der Muttertempel Besakih liegt auf rund 1.000 m am Hang des Agung. 1963 verfehlte ihn die Lava nur knapp, was viele Balinesen als Zeichen der Götter deuten.',
+      'Tirta Gangga heißt „Wasser des Ganges“. Den Wasserpalast ließ der letzte König von Karangasem um 1946 bis 1948 anlegen.',
+    ], food: 'In der Gegend wird Arak gebrannt. Nur aus vertrauenswürdiger Quelle probieren.' },
+    'st-amed': { geo: [-8.336, 115.658], clim: 'amed', facts: [
+      'Eine Kette ehemaliger Fischer- und Salzbauerndörfer, verteilt auf über 10 km Küste. Die Strände bestehen aus dunklem Vulkansand.',
+      'Die USAT Liberty war ein US-Frachter. Am 11. Januar 1942 torpedierte ihn ein japanisches U-Boot. Die Crew setzte ihn in Tulamben auf den Strand.',
+      'Beim Ausbruch des Agung 1963 rutschte das Wrack ins Meer. Heute liegt es in etwa 5 bis 30 m Tiefe, nah genug am Ufer zum Schnorcheln.',
+      'Tulamben bedeutet sinngemäß „viele Steine“: Der Strand besteht aus rundem Vulkangeröll früherer Ausbrüche.',
+      'In der Jemeluk-Bucht stehen Statuen unter Wasser, unter anderem Buddha und Ganesha.',
+    ], food: 'Ikan Bakar, gegrillter Fisch direkt vom Boot.' },
+    'st-gili': { geo: [-8.357, 116.077], clim: 'gili', facts: [
+      '„Gili“ heißt auf Sasak einfach „kleine Insel“. „Gili-Inseln“ ist also doppelt gemoppelt.',
+      'Größen: Trawangan rund 340 ha, Air rund 188 ha, Meno rund 150 ha. „Air“ heißt Wasser: Gili Air hat als einzige der drei Süßwasser im Untergrund.',
+      'Autos und Motorräder gibt es nicht. Man geht zu Fuß, fährt Fahrrad oder nimmt die Pferdekutsche (Cidomo). Eine Inselrunde zu Fuß dauert höchstens zwei Stunden.',
+      'Zwischen Bali und Lombok verläuft die Wallace-Linie, die Grenze zwischen asiatischer und australischer Tierwelt.',
+      'Auf Gili Meno werden junge Meeresschildkröten aufgezogen. Darum sieht man beim Schnorcheln so viele.',
+    ], food: 'Sasak-Küche aus Lombok: Ayam Taliwang (scharfes Grillhähnchen) und Plecing Kangkung (Wasserspinat mit Chili).' },
+    'st-lbj1': { geo: [-8.496, 119.888], clim: 'flores', facts: [
+      'Früher ein kleines Fischerdorf, heute Tor zum Komodo-Nationalpark. 2023 war Labuan Bajo Gastgeber des ASEAN-Gipfels.',
+      'Den Namen Flores gaben Portugiesen: „Cabo das Flores“, Kap der Blumen, wegen der blühenden Flamboyant-Bäume. Der alte einheimische Name ist Nusa Nipa, Schlangeninsel.',
+      'Auf Flores lebte einst Homo floresiensis, ein kleinwüchsiger Frühmensch.',
+      'Die Höhle Batu Cermin („Spiegelfels“) liegt etwa 5 km vom Ort.',
+    ], food: 'Flores-Kaffee aus dem Hochland, dazu frischer Fisch am Nachtmarkt.' },
+    'st-komodo': { geo: [-8.58, 119.5], clim: 'flores', facts: [
+      'Nationalpark seit 1980, UNESCO-Welterbe seit 1991: drei große Inseln (Komodo, Rinca, Padar) und 26 kleinere, zusammen 1.733 km², davon ein großer Teil Meer.',
+      'Der Komodowaran ist die größte Echse der Welt: über 3 m lang und bis rund 90 kg schwer. Laut UNESCO leben etwa 5.700 Tiere im Gebiet. Wissenschaftlich beschrieben wurde er erst 1912.',
+      'Warane sind gute Schwimmer und wechseln sogar zwischen Inseln.',
+      'Pink Beach heißt vor Ort Pantai Merah, roter Strand. Die Farbe stammt von winzigen Meeresorganismen (Foraminiferen) mit roten Schalen, die sich mit weißem Korallensand mischen.',
+      'Schaut mal auf den 50.000-Rupiah-Schein: Dort ist der Nationalpark abgebildet.',
+    ], food: 'An Bord kocht die Crew. Frischer Fisch und Nasi Goreng zum Sonnenuntergang.' },
+    'st-lbj2': { geo: [-8.496, 119.888], clim: 'flores' },
+    'st-lembongan': { geo: [-8.68, 115.45], clim: 'sued', facts: [
+      'Liegt rund 12 km vor Bali in der Badung-Straße und gehört mit Nusa Penida und Ceningan zum Bezirk Klungkung.',
+      'Seit 1982 wird hier Seetang angebaut. Mit dem Tourismus verschwand der Anbau fast, während der Pandemie ab 2020 kehrten viele Familien zu den Feldern im Wasser zurück.',
+      'Eine gelbe Hängebrücke verbindet Lembongan mit Ceningan.',
+      'Am Devil\'s Tear schießen die Wellen fontänenartig an den Felsen hoch.',
+    ], food: 'Seetang-Salat und Fisch vom Grill am Jungutbatu Beach.' },
+    'st-uluwatu': { geo: [-8.829, 115.085], clim: 'sued', facts: [
+      'Der Tempel Pura Luhur Uluwatu steht auf einer etwa 70 m hohen Klippe. „Ulu“ heißt Spitze, „watu“ Fels. Im 11. Jahrhundert wurde er vom Priester Empu Kuturan ausgebaut.',
+      'Er ist einer der neun Richtungstempel Balis. Der Priester Nirartha soll hier im 16. Jahrhundert die Erlösung (Moksha) erlangt haben.',
+      'Den Kecak gibt es erst seit den 1930ern: Walter Spies und der Tänzer Wayan Limbak machten aus einem Trance-Ritual eine Aufführung des Ramayana. Statt Instrumenten singt nur ein Männerchor „cak-cak“.',
+      'Die Affen am Tempel gelten als Wächter und sind geschickte Diebe. Brillen, Handys und Hüte gut festhalten.',
+    ], food: 'Seafood-Dinner mit Füßen im Sand am Strand von Jimbaran.' },
+  };
+  // Klima: Monate Jan–Dez. tmax/tmin °C, sun Sonnenstunden/Tag, rd Tage mit etwas Regen, mm Regen/Monat, sea Meer °C
+  const clim = {
+    sued: { name: 'Südbali (Nusa Dua)', tmax: [31, 31, 31, 31, 31, 30, 29, 29, 30, 31, 31, 31], tmin: [24, 24, 24, 24, 24, 23, 23, 23, 23, 24, 24, 24], sun: [8, 8, 9, 10, 10, 9, 10, 10, 10, 10, 9, 8], rd: [19, 18, 16, 11, 7, 5, 2, 1, 1, 2, 8, 16], mm: [325, 267, 221, 111, 101, 69, 76, 44, 79, 146, 193, 250], sea: [29, 29, 29, 28, 28, 27, 26, 26, 26, 27, 28, 29] },
+    zentral: { name: 'Zentralbali (Ubud)', tmax: [30, 30, 31, 31, 30, 30, 29, 29, 30, 31, 31, 31], tmin: [24, 24, 24, 24, 23, 23, 22, 22, 23, 23, 23, 24], sun: [8, 8, 8, 10, 10, 9, 10, 10, 10, 10, 9, 8], rd: [20, 18, 17, 11, 7, 5, 3, 1, 1, 3, 8, 16], mm: [328, 261, 225, 117, 107, 90, 119, 53, 116, 173, 187, 258], sea: null },
+    amed: { name: 'Nordostbali (Amed)', tmax: [30, 30, 30, 30, 30, 29, 29, 29, 30, 30, 30, 30], tmin: [21, 21, 21, 21, 21, 20, 19, 19, 20, 21, 21, 21], sun: [7, 7, 8, 9, 9, 9, 9, 9, 9, 9, 8, 7], rd: [21, 19, 18, 13, 8, 6, 4, 3, 2, 4, 10, 17], mm: [379, 348, 259, 133, 133, 85, 103, 59, 80, 150, 181, 292], sea: [29, 29, 29, 29, 29, 28, 28, 27, 27, 28, 29, 29] },
+    gili: { name: 'Gili-Inseln', tmax: [30, 30, 30, 31, 31, 30, 30, 30, 31, 31, 31, 30], tmin: [22, 22, 22, 21, 21, 20, 19, 19, 20, 21, 22, 22], sun: [7, 7, 8, 9, 9, 9, 9, 9, 9, 9, 8, 8], rd: [21, 19, 18, 13, 8, 6, 4, 2, 2, 4, 11, 18], mm: [358, 297, 244, 117, 107, 53, 58, 38, 38, 97, 152, 246], sea: [29, 29, 29, 29, 29, 28, 28, 27, 27, 28, 29, 29] },
+    flores: { name: 'Labuan Bajo & Komodo', tmax: [31, 31, 31, 31, 31, 31, 31, 31, 32, 32, 32, 31], tmin: [21, 21, 21, 20, 20, 19, 18, 18, 19, 20, 21, 21], sun: [5, 5, 6, 8, 8, 8, 8, 8, 9, 9, 7, 6], rd: [22, 19, 17, 11, 7, 5, 3, 1, 1, 4, 12, 19], mm: [396, 361, 310, 154, 120, 51, 28, 29, 45, 99, 193, 298], sea: [28, 28, 28, 29, 29, 28, 28, 27, 27, 28, 29, 29] },
+  };
+  // Kleine Inseln, die in den Kartendaten fehlen: [Breite, Länge, Radius in km]
+  const islets = [[-8.351, 116.038, 1.4], [-8.351, 116.058, 1.0], [-8.36, 116.08, 1.1], [-8.678, 115.447, 2.2], [-8.703, 115.468, 1.2]];
+  const home = { name: 'Düsseldorf', geo: [51.29, 6.77] };
+  // Version der Startdaten: Unveränderte Einträge werden bei neuer Version aktualisiert, eure Änderungen bleiben.
+  return { v: 2, trip, stops, legs, books, plan, wish, before, pack, docs, road, infos, places, clim, islets, home,
+    sources: { clim: 'weather2travel.com, langjährige Mittelwerte', facts: 'Wikipedia, Wikivoyage, UNESCO, indonesia.travel (eigene Zusammenfassung, Stand Nov. 2026)' } };
 })();
