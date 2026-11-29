@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5257">
+<title>Reiseplaner</title>
+<style>
+/* VOICE ruhig, sonnig, praktisch: ein Reisebegleiter für die Hosentasche, der auch ohne Netz funktioniert
+   COLOUR Sand-Weiß, Lagune #0f5257 dominant, Koralle für Warnungen und Aktionen, Sonnengelb für Hervorhebungen
+   LAYOUT eine Spalte bis 680 px, Tab-Leiste unten, Formulare als Blatt von unten */
+:root{color-scheme:light;--bg:#fbf8f2;--ink:#17302f;--mute:#5f706d;--line:#e6dfd0;--card:#fff;--teal:#0f5257;--tealInk:#f6efe0;--soft:#e7f1ef;--coral:#d9573b;--sun:#f2b544;--ok:#2f8a57;--warn:#b86e0b;--bad:#c23b3b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1a1b;--ink:#e8efec;--mute:#98aca8;--line:#23393a;--card:#132526;--teal:#11676d;--tealInk:#f6efe0;--soft:#1a3133;--coral:#f07a5e;--sun:#f2c062;--ok:#5cc28a;--warn:#e9a443;--bad:#f07070}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1a1b;--ink:#e8efec;--mute:#98aca8;--line:#23393a;--card:#132526;--teal:#11676d;--tealInk:#f6efe0;--soft:#1a3133;--coral:#f07a5e;--sun:#f2c062;--ok:#5cc28a;--warn:#e9a443;--bad:#f07070}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:19px}
+h3{font-size:16px;font-weight:600}
+button{font:inherit;color:inherit}
+a{color:var(--teal)}
+:root[data-theme=dark] a{color:#7fd0c8}
+.top{background:var(--teal);color:var(--tealInk);padding:max(12px,env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+.top .row{display:flex;align-items:center;gap:12px;max-width:680px;margin:0 auto}
+.top .t{flex:1}
+.brand{font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .s{font-size:13px;opacity:.85}
+.syncbtn{flex:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:var(--tealInk);border-radius:12px;height:44px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+main{padding:12px 16px calc(96px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--mute)}
+.muted{color:var(--mute)}
+.hero{background:linear-gradient(135deg,var(--teal),#1b7a73);color:var(--tealInk);border:0}
+.hero .big{font-size:44px;font-weight:800;line-height:1}
+.hero .hint{color:var(--tealInk);opacity:.85}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--tealInk)}
+.btn.warn{color:var(--bad);border-color:var(--bad);background:transparent}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--tealInk)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.badge.ok{color:var(--ok)} .badge.warn{color:var(--warn)} .badge.bad{color:var(--bad)} .badge.mute{color:var(--mute)}
+.list{margin:0;padding:0;list-style:none}
+.li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.li:first-child{border-top:0}
+.li .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px}
+.li .main{flex:1}
+.li .ttl{font-weight:600}
+.li .sub{font-size:13px;color:var(--mute)}
+.li .end{flex:none;text-align:right;font-size:14px}
+.day{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 0}
+.chk{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--teal);background:transparent;cursor:pointer;color:var(--tealInk);font-weight:800;display:flex;align-items:center;justify-content:center;padding:0}
+.chk[aria-checked=true]{background:var(--teal)}
+.done .ttl{text-decoration:line-through;color:var(--mute);font-weight:400}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.bar.coral>i{background:var(--coral)}
+.warnbox{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--card))}
+.warnbox .li .ic{background:color-mix(in srgb,var(--coral) 18%,transparent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.kv dt{color:var(--mute)} .kv dd{margin:0;word-break:break-word}
+.stars{color:var(--sun);letter-spacing:1px}
+.pre{white-space:pre-wrap}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+.empty .e{font-size:40px}
+.num{font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:4px 4px max(4px,env(safe-area-inset-bottom))}
+.tabs button{border:0;background:none;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);cursor:pointer;min-height:52px}
+.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--teal);font-weight:700}
+:root[data-theme=dark] .tabs button[aria-current=page]{color:#7fd0c8}
+.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:18px;border:0;background:var(--coral);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.sheetwrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+.sheet h2{margin-bottom:10px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+label.cb{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--teal)}
+textarea{min-height:90px;resize:vertical}
+.quick{display:flex;gap:8px;margin-top:10px}
+.quick input{flex:1}
+.quick select{width:auto;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;min-height:96px}
+.tile .e{font-size:26px}
+.tile b{display:block;margin-top:4px}
+.tile span{font-size:13px;color:var(--mute)}
+.log{font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;min-height:44px}
+.log div+div{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--tealInk)}
+.mini{font-size:12px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}
+.conv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.conv .eq{color:var(--mute)}
+.like{color:var(--coral);font-size:18px;min-width:44px}
+.atts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.att{border:1px solid var(--line);border-radius:12px;background:var(--soft);height:88px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:12px;text-align:center;padding:4px;color:var(--ink)}
+.att img{width:100%;height:100%;object-fit:cover}
+.viewer img{width:100%;border-radius:12px;display:block;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><div class="t"><div class="brand" id="hName">Reiseplaner</div><div class="s" id="hSub"></div></div><button class="syncbtn" data-act="go" data-v="sync" aria-label="Mit dem anderen Handy abgleichen">⇄ Abgleich</button></div></header>
+<main id="main"></main>
+<button class="fab" id="fab" hidden aria-label="Neu">+</button>
+<nav class="tabs" id="tabs" aria-label="Bereiche">
+  <button data-act="go" data-v="heute"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</button>
+  <button data-act="go" data-v="route"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg>Route</button>
+  <button data-act="go" data-v="buch"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>Buchungen</button>
+  <button data-act="go" data-v="listen"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>Listen</button>
+  <button data-act="go" data-v="kasse"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 15h2"/></svg>Kasse</button>
+  <button data-act="go" data-v="mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
+</nav>
+<div class="sheetwrap" id="sheet" hidden><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fileIn" accept=".json,application/json,text/plain,*/*" hidden>
+<input type="file" id="attIn" accept="image/*,application/pdf" hidden>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ---------- Kern: Datensätze und Zusammenführen (wird auch in tools/merge-test.mjs getestet) ---------- */
+/*CORE-START*/
+const CORE = (() => {
+  // Jeder Datensatz: {id, t (Art), ...Felder, u (letzte Änderung, ms), by (Gerät), fu {Feld: Zeitstempel}, del (gelöscht)}
+  const META = new Set(['id', 't', 'u', 'by', 'fu']);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // Zeitstempel eines Felds; -1 heißt: dieses Feld wurde auf diesem Gerät nie gesetzt
+  function ts(rec, k) {
+    if (rec.fu && Object.prototype.hasOwnProperty.call(rec.fu, k)) return rec.fu[k];
+    return Object.prototype.hasOwnProperty.call(rec, k) ? (rec.u || 0) : -1;
+  }
+  // Neue Version eines Datensatzes schreiben: nur geänderte Felder bekommen einen neuen Zeitstempel
+  function stamp(old, rec, now, by) {
+    const t = Math.max(now, ((old && old.u) || 0) + 1);
+    const fu = Object.assign({}, (old && old.fu) || {});
+    for (const k of Object.keys(rec)) if (!META.has(k) && (!old || !same(old[k], rec[k]))) fu[k] = t;
+    if (old) for (const k of Object.keys(old)) if (!META.has(k) && !(k in rec)) fu[k] = t;
+    const r = Object.assign({}, rec, { fu, u: t, by });
+    for (const k of Object.keys(r)) if (r[k] === undefined) delete r[k];
+    return r;
+  }
+  // Zwei Versionen desselben Datensatzes Feld für Feld zusammenführen. Ergebnis ist auf beiden Handys gleich.
+  function mergeRec(a, b) {
+    const keys = new Set([...Object.keys(a), ...Object.keys(b), ...Object.keys(a.fu || {}), ...Object.keys(b.fu || {})]);
+    const out = { id: a.id, t: a.t || b.t }, fu = {};
+    let changed = false;
+    for (const k of keys) {
+      if (META.has(k)) continue;
+      const ta = ts(a, k), tb = ts(b, k);
+      let takeB = tb > ta;
+      if (tb === ta) takeB = JSON.stringify(b[k] ?? '') > JSON.stringify(a[k] ?? '');
+      const v = takeB ? b[k] : a[k];
+      if (v !== undefined) out[k] = v;
+      const t = Math.max(ta, tb);
+      if (t >= 0) fu[k] = t;
+      if (takeB && !same(a[k], b[k])) changed = true;
+    }
+    out.fu = fu;
+    const ua = a.u || 0, ub = b.u || 0;
+    out.u = Math.max(ua, ub);
+    out.by = ub > ua ? b.by : ua > ub ? a.by : (String(b.by || '') > String(a.by || '') ? b.by : a.by);
+    return { rec: out, changed };
+  }
+  // Fremde Datensätze in den eigenen Bestand übernehmen. Liefert, was sich geändert hat.
+  function mergeInto(recs, incoming) {
+    const res = { added: 0, changed: 0, removed: 0 };
+    for (const r of incoming || []) {
+      if (!r || typeof r.id !== 'string' || typeof r.t !== 'string') continue;
+      const cur = recs[r.id];
+      if (!cur) { recs[r.id] = r; if (!r.del) res.added++; continue; }
+      const m = mergeRec(cur, r);
+      if (!same(m.rec, cur)) recs[r.id] = m.rec;
+      if (m.changed) { if (m.rec.del && !cur.del) res.removed++; else res.changed++; }
+    }
+    return res;
+  }
+  return { stamp, mergeRec, mergeInto, ts };
+})();
+/*CORE-END*/
+
+/* ---------- Grundlagen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const KEY = 'rp.data.v1', LKEY = 'rp.local.v1';
+const S = { recs: {}, view: 'heute', listId: null, bookFilter: 'all', listWho: 'all', syncLines: [], syncing: false, native: false, fakeToday: null };
+let L = {};
+S.native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const cap = (n) => (S.native ? (window.Capacitor.Plugins || {})[n] || null : null);
+let NearbySync = null;
+function nearby() {
+  if (!S.native) return null;
+  if (!NearbySync) { try { NearbySync = window.Capacitor.registerPlugin('NearbySync'); } catch (e) { NearbySync = null; } }
+  return NearbySync;
+}
+
+function loadAll() {
+  try { S.recs = (JSON.parse(localStorage.getItem(KEY) || '{}').recs) || {}; } catch (e) { S.recs = {}; }
+  try { L = JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { L = {}; }
+  if (!L.deviceId) L.deviceId = Math.random().toString(36).slice(2, 10);
+  L.lastSync = L.lastSync || {};
+  saveLocal();
+}
+function saveAll() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, recs: S.recs })); } catch (e) { toast('Speichern fehlgeschlagen'); } }
+function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify(L)); } catch (e) {} }
+function put(rec) { const r = CORE.stamp(S.recs[rec.id], rec, Date.now(), L.deviceId); S.recs[r.id] = r; saveAll(); changed(); return r; }
+function patch(id, obj) { const old = S.recs[id] || { id, t: id }; return put(Object.assign({}, old, obj)); }
+function remove(id) { const old = S.recs[id]; if (old) put(Object.assign({}, old, { del: 1 })); }
+function all(t) { return Object.values(S.recs).filter((r) => r.t === t && !r.del); }
+function get(id) { const r = S.recs[id]; return r && !r.del ? r : null; }
+const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0) || String(a.id).localeCompare(String(b.id));
+let renderTimer = 0, notifTimer = 0;
+function changed() { clearTimeout(renderTimer); renderTimer = setTimeout(render, 0); clearTimeout(notifTimer); notifTimer = setTimeout(reschedule, 1500); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- Reise, Personen, Datum, Geld ---------- */
+const TRIP_DEF = { name: 'Bali · Gilis · Komodo', start: '', end: '', p0: 'Tom', p1: 'Susanna', rate: 18000, budget: '', tz: 'Asia/Makassar' };
+const TZS = [['Asia/Makassar', 'Bali, Lombok, Gilis, Flores (WITA)'], ['Asia/Jakarta', 'Java, Sumatra (WIB)'], ['Asia/Jayapura', 'Papua (WIT)'], ['Asia/Bangkok', 'Thailand, Vietnam, Kambodscha'], ['Asia/Singapore', 'Singapur, Malaysia, Philippinen'], ['Europe/Berlin', 'Deutschland']];
+const HOME_TZ = 'Europe/Berlin';
+function clockIn(tz) { try { return new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch (e) { return '–'; } }
+function tzOffsetH(tz) { try { const n = new Date(); const a = new Date(n.toLocaleString('en-US', { timeZone: tz })), b = new Date(n.toLocaleString('en-US', { timeZone: HOME_TZ })); return Math.round((a - b) / 36e5 * 2) / 2; } catch (e) { return 0; } }
+const tzLabel = (tz) => ((TZS.find((x) => x[0] === tz) || [0, tz])[1].split(/[ ,(]/)[0]);
+const trip = () => Object.assign({}, TRIP_DEF, get('trip') || {});
+const pname = (i) => (String(i) === '1' ? trip().p1 || 'Person 2' : trip().p0 || 'Person 1');
+const me = () => (L.me === 1 ? 1 : 0);
+const other = () => 1 - me();
+const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => S.fakeToday || iso(new Date());
+const nowLocal = () => { if (S.fakeToday) return S.fakeToday + 'T12:00'; const d = new Date(); return iso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const pd = (s) => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const pdt = (s) => { const d = pd(s); if (s.length > 10) { const [h, mi] = s.slice(11, 16).split(':').map(Number); d.setHours(h, mi); } return d; };
+const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
+const diffDays = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const fd = (s, yr) => { if (!s) return ''; const d = pd(s); return WD[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' + (yr ? d.getFullYear() : ''); };
+const ft = (s) => (s && s.length > 10 ? s.slice(11, 16) : '');
+const fdt = (s) => (s ? fd(s) + (ft(s) ? ', ' + ft(s) + ' Uhr' : '') : '');
+const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s);
+const nf = (n, d = 2) => (Number(n) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = (n) => nf(n, Math.abs(n) >= 1000 ? 0 : 2) + ' €';
+const idr = (n) => 'Rp ' + nf(Math.round(Number(n) || 0), 0);
+const money = (n, cur) => (cur === 'IDR' ? idr(n) : eur(Number(n) || 0));
+const toEur = (amount, cur, rate) => { const a = Number(amount) || 0; return cur === 'IDR' ? a / (Number(rate) || Number(trip().rate) || 1) : a; };
+const stars = (n) => '★'.repeat(Number(n) || 0) + '☆'.repeat(Math.max(0, 3 - (Number(n) || 0)));
+const mapsUrl = (s) => (/^https?:\/\//i.test(s) ? s : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s));
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+
+/* ---------- Auswahllisten ---------- */
+const KINDS = { hotel: ['🏨', 'Unterkunft'], flight: ['✈️', 'Flug'], boat: ['⛴️', 'Boot / Fähre'], transfer: ['🚐', 'Transfer'], activity: ['🎟️', 'Aktivität'], other: ['📌', 'Sonstiges'] };
+const STATUS = { idea: ['Idee', 'mute'], requested: ['Angefragt', 'warn'], booked: ['Gebucht', 'ok'], paid: ['Bezahlt', 'ok'], cancelled: ['Storniert', 'bad'] };
+const CATS = ['Essen & Trinken', 'Unterkunft', 'Transport', 'Aktivitäten', 'Eintritt', 'Einkauf', 'Gesundheit', 'Trinkgeld', 'Sonstiges', 'Ausgleich'];
+const IDEA_CATS = ['Sehenswürdigkeit', 'Strand', 'Essen', 'Aktivität', 'Natur', 'Kultur', 'Sonstiges'];
+const kindOpts = () => Object.entries(KINDS).map(([k, v]) => [k, v[0] + ' ' + v[1]]);
+const statusOpts = () => Object.entries(STATUS).map(([k, v]) => [k, v[0]]);
+const whoOpts = () => [['both', 'Beide'], ['0', pname(0)], ['1', pname(1)]];
+const personOpts = () => [['0', pname(0)], ['1', pname(1)]];
+const curOpts = () => [['IDR', 'Rupiah'], ['EUR', 'Euro']];
+const stopOpts = () => [['', '– keine –'], ...stopsSched().map((s) => [s.id, s.name + (s.arr ? ' (' + fd(s.arr) + ')' : '')])];
+const listOpts = () => all('list').sort(byOrd).map((l) => [l.id, l.name]);
+
+/* ---------- Formulare ---------- */
+const SPEC = {
+  trip: { title: 'Reise', fields: () => [
+    { k: 'name', l: 'Name der Reise', type: 'text', req: 1, full: 1 },
+    { k: 'start', l: 'Abflug', type: 'date' }, { k: 'end', l: 'Rückkehr', type: 'date' },
+    { k: 'p0', l: 'Person 1', type: 'text' }, { k: 'p1', l: 'Person 2', type: 'text' },
+    { k: 'rate', l: 'Kurs: Rupiah für 1 €', type: 'number' }, { k: 'budget', l: 'Budget gesamt (€)', type: 'number' },
+    { k: 'tz', l: 'Zeitzone am Reiseziel', type: 'select', opts: TZS, full: 1 }] },
+  stop: { title: 'Station', fields: () => [
+    { k: 'name', l: 'Ort', type: 'text', req: 1, full: 1, ph: 'z. B. Ubud' },
+    { k: 'nights', l: 'Nächte', type: 'number', def: 2 }, { k: 'region', l: 'Region / Insel', type: 'text', ph: 'z. B. Bali' },
+    { k: 'maps', l: 'Adresse oder Karten-Link', type: 'text', full: 1 },
+    { k: 'note', l: 'Notiz', type: 'textarea', full: 1 }] },
+  book: { title: 'Buchung', fields: () => [
+    { k: 'kind', l: 'Art', type: 'select', opts: kindOpts(), def: 'hotel' }, { k: 'status', l: 'Status', type: 'select', opts: statusOpts(), def: 'booked' },
+    { k: 'title', l: 'Name', type: 'text', req: 1, full: 1, ph: 'z. B. Hotel, Fähre, Tour' },
+    { k: 'start', l: 'Beginn / Check-in', type: 'datetime-local' }, { k: 'end', l: 'Ende / Check-out', type: 'datetime-local' },
+    { k: 'overnight', l: 'Übernachtung inklusive (z. B. Bootstour)', type: 'check', full: 1, show: (r) => r.kind !== 'hotel' },
+    { k: 'stop', l: 'Station', type: 'select', opts: stopOpts(), full: 1 },
+    { k: 'place', l: 'Adresse / Treffpunkt', type: 'text', full: 1 },
+    { k: 'maps', l: 'Karten-Link (optional)', type: 'text', full: 1, ph: 'https://maps.app.goo.gl/…' },
+    { k: 'code', l: 'Buchungsnummer', type: 'text' }, { k: 'provider', l: 'Gebucht über', type: 'text', ph: 'Booking.com, direkt …' },
+    { k: 'phone', l: 'Telefon / WhatsApp', type: 'tel' }, { k: 'cancelUntil', l: 'Kostenlos stornierbar bis', type: 'date' },
+    { k: 'price', l: 'Preis', type: 'number' }, { k: 'cur', l: 'Währung', type: 'select', opts: curOpts(), def: 'EUR' },
+    { k: 'note', l: 'Notiz (Zimmer, Gepäck, Abholung …)', type: 'textarea', full: 1 }] },
+  list: { title: 'Liste', fields: () => [{ k: 'name', l: 'Name', type: 'text', req: 1, full: 1 }] },
+  item: { title: 'Eintrag', fields: () => [
+    { k: 'text', l: 'Was', type: 'text', req: 1, full: 1 },
+    { k: 'list', l: 'Liste', type: 'select', opts: listOpts() }, { k: 'who', l: 'Wer', type: 'select', opts: whoOpts(), def: 'both' },
+    { k: 'cat', l: 'Kategorie', type: 'text', ph: 'z. B. Dokumente' }, { k: 'due', l: 'Fällig am', type: 'date' },
+    { k: 'done', l: 'Erledigt', type: 'check', full: 1 },
+    { k: 'note', l: 'Notiz', type: 'textarea', full: 1 }] },
+  exp: { title: 'Ausgabe', fields: () => [
+    { k: 'amount', l: 'Betrag', type: 'number', req: 1, step: 'any' }, { k: 'cur', l: 'Währung', type: 'select', opts: curOpts(), def: () => L.lastCur || 'IDR' },
+    { k: 'cat', l: 'Kategorie', type: 'select', opts: CATS.map((c) => [c, c]), def: 'Essen & Trinken' }, { k: 'date', l: 'Datum', type: 'date', def: () => today() },
+    { k: 'paidBy', l: 'Bezahlt von', type: 'select', opts: personOpts(), def: () => String(me()) }, { k: 'split', l: 'Für', type: 'select', opts: whoOpts(), def: 'both' },
+    { k: 'note', l: 'Wofür', type: 'text', full: 1, ph: 'z. B. Abendessen Warung' }] },
+  idea: { title: 'Idee / Ort', fields: () => [
+    { k: 'name', l: 'Was oder wo', type: 'text', req: 1, full: 1, ph: 'z. B. Tegallalang Reisterrassen' },
+    { k: 'stop', l: 'Station', type: 'select', opts: stopOpts() }, { k: 'cat', l: 'Art', type: 'select', opts: IDEA_CATS.map((c) => [c, c]), def: 'Sehenswürdigkeit' },
+    { k: 'prio', l: 'Wichtigkeit', type: 'select', opts: [['3', '★★★ unbedingt'], ['2', '★★ gern'], ['1', '★ wenn Zeit']], def: '2' }, { k: 'price', l: 'Kosten ca. (€)', type: 'number' },
+    { k: 'day', l: 'Eingeplant am', type: 'date' }, { k: 'time', l: 'Uhrzeit (optional)', type: 'time' },
+    { k: 'maps', l: 'Adresse oder Karten-Link', type: 'text', full: 1 },
+    { k: 'done', l: 'Gemacht / besucht', type: 'check', full: 1 },
+    { k: 'note', l: 'Notiz (Öffnungszeiten, Tipp …)', type: 'textarea', full: 1 }] },
+  note: { title: 'Tagebuch', fields: () => [
+    { k: 'date', l: 'Datum', type: 'date', def: () => today() }, { k: 'rating', l: 'Wie war der Tag?', type: 'select', opts: [['5', '★★★★★'], ['4', '★★★★'], ['3', '★★★'], ['2', '★★'], ['1', '★']], def: '4' },
+    { k: 'title', l: 'Highlight des Tages', type: 'text', full: 1 },
+    { k: 'text', l: 'Notizen', type: 'textarea', full: 1 }] },
+  info: { title: 'Info', fields: () => [
+    { k: 'title', l: 'Titel', type: 'text', req: 1, full: 1 },
+    { k: 'text', l: 'Inhalt', type: 'textarea', full: 1 },
+    { k: 'pinned', l: 'Oben anheften', type: 'check', full: 1 }] },
+};
+
+function fieldHtml(f, rec) {
+  if (f.show && !f.show(rec)) return '';
+  let v = rec[f.k];
+  if (v === undefined || v === null) v = '';
+  const cls = f.full ? 'f full' : 'f';
+  const id = 'fld_' + f.k;
+  if (f.type === 'check') return `<label class="cb full"><input type="checkbox" id="${id}" data-k="${f.k}" ${v ? 'checked' : ''}> ${esc(f.l)}</label>`;
+  if (f.type === 'textarea') return `<label class="${cls}">${esc(f.l)}<textarea id="${id}" data-k="${f.k}" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea></label>`;
+  if (f.type === 'select') return `<label class="${cls}">${esc(f.l)}<select id="${id}" data-k="${f.k}">${f.opts.map(([o, l]) => `<option value="${esc(o)}" ${String(o) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const extra = f.type === 'number' ? ` inputmode="decimal" step="${f.step || 'any'}"` : '';
+  return `<label class="${cls}">${esc(f.l)}<input type="${f.type}" id="${id}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph || '')}"${extra}${f.req ? ' required' : ''}></label>`;
+}
+
+let FORM = null; // {t, rec, isNew}
+function openForm(t, id, preset) {
+  const spec = SPEC[t];
+  const isNew = !id || !get(id);
+  let rec = isNew ? { id: t === 'trip' ? 'trip' : uid(), t } : Object.assign({}, get(id));
+  if (t === 'trip') rec = Object.assign({ id: 'trip', t: 'trip' }, trip(), get('trip') || {});
+  if (isNew) for (const f of spec.fields()) if (f.def !== undefined && rec[f.k] === undefined) rec[f.k] = typeof f.def === 'function' ? f.def() : f.def;
+  if (preset) Object.assign(rec, preset);
+  FORM = { t, rec, isNew };
+  drawForm();
+}
+function drawForm() {
+  const { t, rec, isNew } = FORM;
+  const spec = SPEC[t];
+  openSheet(`<h2>${isNew && t !== 'trip' ? 'Neu: ' : ''}${esc(spec.title)}</h2>
+    <form class="form" id="recForm" novalidate>${spec.fields().map((f) => fieldHtml(f, rec)).join('')}</form>
+    <div class="btns"><button class="btn pri" data-act="saveForm">Speichern</button><button class="btn" data-act="closeSheet">Abbrechen</button>
+    ${!isNew && t !== 'trip' ? '<button class="btn warn" data-act="delForm">Löschen</button>' : ''}</div>`);
+  const first = $('#recForm input[required]');
+  if (first && isNew && t !== 'trip') setTimeout(() => { const ae = document.activeElement; if (!ae || ae === document.body || !$('#sheetBody').contains(ae)) first.focus(); }, 60);
+}
+function readForm() {
+  const spec = SPEC[FORM.t];
+  const vals = {};
+  for (const f of spec.fields()) {
+    const el = document.getElementById('fld_' + f.k);
+    if (!el) continue;
+    if (f.type === 'check') vals[f.k] = el.checked ? 1 : 0;
+    else if (f.type === 'number') vals[f.k] = el.value === '' ? '' : Number(String(el.value).replace(',', '.'));
+    else vals[f.k] = el.value.trim();
+  }
+  return vals;
+}
+function saveForm() {
+  const spec = SPEC[FORM.t];
+  const vals = readForm();
+  for (const f of spec.fields()) if (f.req && (vals[f.k] === '' || vals[f.k] === undefined)) { toast(f.l + ' fehlt'); document.getElementById('fld_' + f.k)?.focus(); return; }
+  if (FORM.t === 'book' && vals.start && vals.end && vals.end < vals.start) { toast('Ende liegt vor dem Beginn'); return; }
+  if (FORM.t === 'trip' && vals.start && vals.end && vals.end < vals.start) { toast('Rückkehr liegt vor dem Abflug'); return; }
+  let rec = Object.assign({}, FORM.rec, vals);
+  if (FORM.t === 'trip') {
+    // Nur geänderte Felder schreiben, damit beim Abgleich nichts Fremdes überschrieben wird
+    const cur = trip(), base = get('trip') || { id: 'trip', t: 'trip' }, diff = {};
+    for (const k of Object.keys(vals)) if (String(vals[k]) !== String(cur[k] ?? '')) diff[k] = vals[k];
+    if (Object.keys(diff).length) put(Object.assign({}, base, diff));
+    closeSheet(); return;
+  }
+  if (FORM.t === 'exp') { if (FORM.isNew) rec.rate = Number(trip().rate) || 18000; L.lastCur = rec.cur; saveLocal(); }
+  if (FORM.t === 'stop' && FORM.isNew) rec.ord = Math.max(0, ...all('stop').map((s) => s.ord || 0)) + 1;
+  if (FORM.t === 'list' && FORM.isNew) { rec.ord = Math.max(0, ...all('list').map((s) => s.ord || 0)) + 1; S.listId = rec.id; }
+  const wasNew = FORM.isNew;
+  put(rec);
+  closeSheet();
+  toast(wasNew ? 'Gespeichert' : 'Geändert');
+}
+function delForm() {
+  const { t, rec } = FORM;
+  if (!confirmTwice('delForm')) return;
+  remove(rec.id);
+  for (const a of attsOf(rec.id)) { remove(a.id); IDB.del(a.id).catch(() => {}); }
+  if (t === 'list') for (const i of all('item').filter((i) => i.list === rec.id)) remove(i.id);
+  closeSheet();
+  toast('Gelöscht');
+}
+// Löschen braucht einen zweiten Tipp (kein Browser-Dialog, der die App blockiert)
+function confirmTwice(key) {
+  const now = Date.now();
+  if (S.confirmKey === key && now - S.confirmAt < 3000) { S.confirmKey = null; return true; }
+  S.confirmKey = key; S.confirmAt = now;
+  toast('Zum Löschen noch einmal tippen');
+  return false;
+}
+
+/* ---------- Blatt (Dialog) ---------- */
+function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; hydrateThumbs(); }
+function closeSheet() { $('#sheet').hidden = true; $('#sheetBody').innerHTML = ''; document.body.style.overflow = ''; FORM = null; }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+$('#sheetBody').addEventListener('change', (e) => {
+  // Formular neu zeichnen, wenn ein Feld andere Felder ein- oder ausblendet (z. B. Art der Buchung)
+  if (FORM && e.target.dataset.k === 'kind') { Object.assign(FORM.rec, readForm()); drawForm(); }
+});
+
+/* ---------- Ableitungen ---------- */
+function stopsSched() {
+  let cur = trip().start || null;
+  return all('stop').sort(byOrd).map((s) => {
+    const n = Math.max(0, Number(s.nights) || 0);
+    const o = Object.assign({}, s, { n, arr: cur, dep: cur ? addDays(cur, n) : null });
+    if (cur) cur = o.dep;
+    return o;
+  });
+}
+const stopOn = (d) => stopsSched().find((s) => s.arr && s.arr <= d && d < s.dep);
+const active = (b) => b.status !== 'cancelled';
+const isStay = (b) => b.kind === 'hotel' || !!b.overnight;
+const staysOn = (d) => all('book').filter((b) => active(b) && isStay(b) && isDate(b.start) && isDate(b.end) && b.start.slice(0, 10) <= d && d < b.end.slice(0, 10));
+function nightGaps() {
+  const t = trip();
+  if (!t.start || !t.end || t.end <= t.start) return [];
+  const out = [];
+  for (let d = t.start, i = 0; d < t.end && i < 120; d = addDays(d, 1), i++) if (!staysOn(d).length) out.push(d);
+  return out;
+}
+function upcoming(n) {
+  const now = nowLocal();
+  return all('book').filter((b) => active(b) && b.start && (b.start.length > 10 ? b.start >= now : b.start >= today()))
+    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, n);
+}
+function cancelWarnings() {
+  const d = today();
+  return all('book').filter((b) => active(b) && b.cancelUntil && b.cancelUntil >= d && diffDays(d, b.cancelUntil) <= 7)
+    .sort((a, b) => a.cancelUntil.localeCompare(b.cancelUntil));
+}
+function expStats() {
+  const bal = [0, 0], cats = {}, days = {};
+  let total = 0;
+  const ex = all('exp');
+  for (const e of ex) {
+    const v = toEur(e.amount, e.cur, e.rate);
+    if (e.cat !== 'Ausgleich') { total += v; cats[e.cat] = (cats[e.cat] || 0) + v; days[e.date] = (days[e.date] || 0) + v; }
+    const p = String(e.paidBy) === '1' ? 1 : 0;
+    bal[p] += v;
+    if (e.split === 'both' || !e.split) { bal[0] -= v / 2; bal[1] -= v / 2; } else bal[String(e.split) === '1' ? 1 : 0] -= v;
+  }
+  return { total, bal, cats, days, ex };
+}
+function bookStats() {
+  let booked = 0, paid = 0;
+  for (const b of all('book')) {
+    if (!b.price || !(b.status === 'booked' || b.status === 'paid')) continue;
+    const v = toEur(b.price, b.cur, trip().rate);
+    booked += v;
+    if (b.status === 'paid') paid += v;
+  }
+  return { booked, paid, open: booked - paid };
+}
+function tripPhase() {
+  const t = trip(), d = today();
+  if (!t.start) return { phase: 'none' };
+  if (d < t.start) return { phase: 'before', days: diffDays(d, t.start) };
+  if (!t.end || d <= t.end) return { phase: 'during', day: diffDays(t.start, d) + 1, total: t.end ? diffDays(t.start, t.end) + 1 : null };
+  return { phase: 'after' };
+}
+
+// Alles, was an einem Tag passiert: Buchungen, Check-outs, eingeplante Ideen. Sortiert nach Uhrzeit.
+function dayEvents(d) {
+  const ev = [];
+  for (const b of all('book').filter(active)) {
+    const [ic] = KINDS[b.kind] || KINDS.other;
+    if (isDate(b.start) && b.start.slice(0, 10) === d) ev.push({ time: ft(b.start), ic, title: (b.kind === 'hotel' ? 'Check-in ' : '') + b.title, sub: [b.code ? 'Nr. ' + b.code : '', b.place].filter(Boolean).join(' · '), act: `data-act="showBook" data-id="${b.id}"` });
+    if (isStay(b) && isDate(b.end) && b.end.slice(0, 10) === d) ev.push({ time: ft(b.end), ic: '🧳', title: 'Check-out ' + b.title, sub: '', act: `data-act="showBook" data-id="${b.id}"` });
+  }
+  for (const x of all('idea').filter((x) => x.day === d)) ev.push({ time: x.time || '', ic: x.done ? '✅' : '💡', title: x.name, sub: [x.cat, x.price ? 'ca. ' + eur(x.price) : ''].filter(Boolean).join(' · '), act: `data-act="form" data-t="idea" data-id="${x.id}"`, done: x.done, idea: x.id });
+  return ev.sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+}
+function evRow(e) {
+  return `<li class="li ${e.done ? 'done' : ''}" ${e.act}><div class="ic" style="font-size:20px">${e.ic}</div><div class="main"><div class="ttl">${esc(e.title)}</div>${e.sub ? `<div class="sub">${esc(e.sub)}</div>` : ''}</div><div class="end mini num">${e.time ? e.time + ' Uhr' : ''}</div></li>`;
+}
+function vTage() {
+  const t = trip();
+  if (!t.start || !t.end) return emptyBox('📅', 'Für den Tagesplan braucht die App Abflug und Rückkehr.', '<button class="btn pri" data-act="form" data-t="trip">Reisedaten eintragen</button>');
+  const d0 = today(), notes = all('note');
+  let h = '';
+  for (let d = t.start, i = 0; d <= t.end && i < 120; d = addDays(d, 1), i++) {
+    const st = stopOn(d), ev = dayEvents(d), stays = d < t.end ? staysOn(d) : [], note = notes.find((n) => n.date === d);
+    const isToday = d === d0;
+    h += `<div class="card" id="day-${d}" ${isToday ? 'style="border-color:var(--teal);border-width:2px"' : ''}>
+      <div class="row"><div class="grow"><div class="hint">Tag ${i + 1} · ${fd(d, 1)}${isToday ? ' · <b style="color:var(--teal)">heute</b>' : ''}</div><h3>${st ? '📍 ' + esc(st.name) : d === t.end ? '✈️ Heimreise' : '<span class="muted">Keine Station</span>'}</h3></div>${note ? `<span class="stars" data-act="form" data-t="note" data-id="${note.id}">📔 ${'★'.repeat(Number(note.rating) || 0)}</span>` : ''}</div>
+      ${ev.length ? `<ul class="list" style="margin-top:6px">${ev.map(evRow).join('')}</ul>` : '<p class="hint" style="margin:6px 0 0">Nichts geplant. Auch gut. 🌴</p>'}
+      ${d < t.end ? `<div class="mini" style="margin-top:6px">${stays.length ? '🛏️ ' + esc(stays.map((b) => b.title).join(', ')) : '<span class="badge warn">Unterkunft fehlt</span>'}</div>` : ''}
+      <div class="btns" style="margin-top:8px"><button class="btn sm" data-act="form" data-t="idea" data-preset='${esc(JSON.stringify({ day: d, stop: st ? st.id : '' }))}'>+ Plan</button><button class="btn sm" data-act="form" data-t="book" data-preset='${esc(JSON.stringify({ kind: 'activity', start: d + 'T09:00', stop: st ? st.id : '' }))}'>+ Buchung</button></div></div>`;
+  }
+  return h;
+}
+
+/* ---------- Bausteine ---------- */
+function bookRow(b, withDate) {
+  const [ic, kl] = KINDS[b.kind] || KINDS.other;
+  const st = STATUS[b.status] || STATUS.booked;
+  const when = b.start ? (withDate ? fdt(b.start) : (ft(b.start) ? ft(b.start) + ' Uhr' : '')) : 'ohne Datum';
+  const nights = isStay(b) && isDate(b.start) && isDate(b.end) ? diffDays(b.start, b.end) : 0;
+  const sub = [kl, when, nights ? plural(nights, 'Nacht', 'Nächte') : '', b.code ? 'Nr. ' + b.code : ''].filter(Boolean).join(' · ');
+  return `<li class="li" data-act="showBook" data-id="${b.id}"><div class="ic">${ic}</div><div class="main"><div class="ttl">${esc(b.title)}</div><div class="sub">${esc(sub)}</div></div>
+    <div class="end"><span class="badge ${st[1]}">${st[0]}</span>${b.price ? `<div class="mini num">${money(b.price, b.cur)}</div>` : ''}</div></li>`;
+}
+function emptyBox(e, text, btns) { return `<div class="card empty"><div class="e">${e}</div><p>${text}</p>${btns ? `<div class="btns">${btns}</div>` : ''}</div>`; }
+function progress(done, total, coral) { const p = total ? Math.round((done / total) * 100) : 0; return `<div class="bar ${coral ? 'coral' : ''}"><i style="width:${Math.min(100, p)}%"></i></div>`; }
+
+/* ---------- Ansicht: Heute ---------- */
+function vHeute() {
+  const t = trip(), d = today(), ph = tripPhase();
+  let hero;
+  if (ph.phase === 'none') hero = `<div class="card hero"><h2>Willkommen!</h2><p class="hint">Trag zuerst die Reisedaten ein, dann rechnet die App Stationen, Nächte und Countdown aus.</p><div class="btns"><button class="btn" data-act="form" data-t="trip">Reisedaten eintragen</button></div></div>`;
+  else if (ph.phase === 'before') hero = `<div class="card hero"><div class="big num">${ph.days}</div><div>${ph.days === 1 ? 'Tag' : 'Tage'} bis zum Abflug</div><div class="hint">${fd(t.start, 1)}${t.end ? ' bis ' + fd(t.end, 1) : ''}</div></div>`;
+  else if (ph.phase === 'during') { const st = stopOn(d); hero = `<div class="card hero"><div class="hint">${fd(d, 1)}</div><div class="big">Tag ${ph.day}${ph.total ? `<span style="font-size:20px;font-weight:600"> von ${ph.total}</span>` : ''}</div><div>${st ? '📍 ' + esc(st.name) + (st.dep ? ` · noch ${plural(diffDays(d, st.dep), 'Nacht', 'Nächte')}` : '') : 'Keine Station für heute eingetragen'}</div></div>`; }
+  else hero = `<div class="card hero"><h2>Willkommen zurück!</h2><p class="hint">Im Tagebuch und in der Kasse steht, wie es war.</p></div>`;
+  if (ph.phase === 'before' || ph.phase === 'during') {
+    const off = tzOffsetH(t.tz);
+    if (off) hero = hero.replace(/<\/div>$/, `<div class="hint" style="margin-top:8px">🕐 ${esc(tzLabel(t.tz))} <b class="num">${clockIn(t.tz)}</b> · Zuhause <b class="num">${clockIn(HOME_TZ)}</b> (${off > 0 ? '+' : ''}${nf(off, off % 1 ? 1 : 0)} Std.)</div></div>`);
+  }
+  let plan = '';
+  if (ph.phase === 'during') {
+    const ev = dayEvents(d);
+    plan = `<div class="card"><header><h3>Heute geplant</h3><button class="btn sm" data-act="dayplan">Tagesplan</button></header>${ev.length ? `<ul class="list">${ev.map(evRow).join('')}</ul>` : '<p class="hint">Nichts geplant. Ein freier Tag. 🌴</p>'}</div>`;
+  }
+
+  // Unterkunft heute (oder erste Nacht vor der Reise)
+  let stay = '';
+  if (ph.phase === 'during' || ph.phase === 'before') {
+    const night = ph.phase === 'during' ? d : t.start;
+    const ss = staysOn(night);
+    stay = `<div class="card"><header><h3>${ph.phase === 'during' ? 'Heute Nacht' : 'Erste Nacht'}</h3><span class="hint">${fd(night)}</span></header>
+      ${ss.length ? `<ul class="list">${ss.map((b) => bookRow(b)).join('')}</ul>` : `<p class="hint">Noch keine Unterkunft eingetragen.</p><div class="btns"><button class="btn sm" data-act="form" data-t="book" data-preset='${esc(JSON.stringify({ kind: 'hotel', start: night + 'T14:00', end: addDays(night, 1) + 'T11:00' }))}'>+ Unterkunft</button></div>`}</div>`;
+  }
+
+  // Hinweise
+  const warn = [];
+  for (const b of cancelWarnings()) { const n = diffDays(d, b.cancelUntil); warn.push(`<li class="li" data-act="showBook" data-id="${b.id}"><div class="ic">⏳</div><div class="main"><div class="ttl">${esc(b.title)}</div><div class="sub">Kostenlos stornierbar ${n === 0 ? 'nur noch heute' : 'noch ' + plural(n, 'Tag', 'Tage') + ' (bis ' + fd(b.cancelUntil) + ')'}</div></div></li>`); }
+  const gaps = nightGaps();
+  if (gaps.length && (all('book').length || all('stop').length)) warn.push(`<li class="li" data-act="go" data-v="buch"><div class="ic">🛏️</div><div class="main"><div class="ttl">${plural(gaps.length, 'Nacht', 'Nächte')} ohne Unterkunft</div><div class="sub">${gaps.slice(0, 4).map((g) => fd(g)).join(', ')}${gaps.length > 4 ? ' …' : ''}</div></div></li>`);
+  const dueSoon = all('item').filter((i) => !i.done && i.due && i.due <= addDays(d, 2) && (i.who === 'both' || i.who === String(me()) || !i.who));
+  for (const i of dueSoon.slice(0, 4)) warn.push(`<li class="li" data-act="form" data-t="item" data-id="${i.id}"><div class="ic">☑️</div><div class="main"><div class="ttl">${esc(i.text)}</div><div class="sub">${i.due < d ? 'überfällig seit ' : 'fällig '}${fd(i.due)}</div></div></li>`);
+  const warnHtml = warn.length ? `<div class="card warnbox"><header><h3>Im Blick behalten</h3></header><ul class="list">${warn.join('')}</ul></div>` : '';
+
+  // Als Nächstes
+  const up = upcoming(4);
+  const upHtml = `<div class="card"><header><h3>Als Nächstes</h3><button class="btn sm" data-act="go" data-v="buch">Alle</button></header>${up.length ? `<ul class="list">${up.map((b) => bookRow(b, true)).join('')}</ul>` : '<p class="hint">Keine anstehenden Buchungen.</p>'}</div>`;
+
+  // Listen
+  const lists = all('list').sort(byOrd);
+  const items = all('item');
+  const listHtml = lists.length ? `<div class="card"><header><h3>Listen</h3><button class="btn sm" data-act="go" data-v="listen">Öffnen</button></header>${lists.map((l) => { const its = items.filter((i) => i.list === l.id); const dn = its.filter((i) => i.done).length; return `<div style="margin-top:8px" data-act="openList" data-id="${l.id}"><div class="row"><span class="grow">${esc(l.name)}</span><span class="hint num">${dn} / ${its.length}</span></div>${progress(dn, its.length)}</div>`; }).join('')}</div>` : '';
+
+  // Geld
+  const es = expStats(), bs = bookStats();
+  const todaySpent = es.days[d] || 0;
+  const budget = Number(t.budget) || 0;
+  const used = es.total + bs.booked;
+  const moneyHtml = `<div class="card" data-act="go" data-v="kasse"><header><h3>Geld</h3><span class="hint">Kurs ${nf(t.rate, 0)} Rp = 1 €</span></header>
+    <div class="stat"><div><b class="num">${eur(todaySpent)}</b><span>heute</span></div><div><b class="num">${eur(es.total)}</b><span>Ausgaben</span></div><div><b class="num">${eur(bs.booked)}</b><span>Buchungen</span></div></div>
+    ${budget ? `<div class="hint" style="margin-top:8px">${eur(used)} von ${eur(budget)} Budget</div>${progress(used, budget, used > budget)}` : ''}</div>`;
+
+  const quick = `<div class="btns"><button class="btn" data-act="form" data-t="exp">+ Ausgabe</button><button class="btn" data-act="form" data-t="note">+ Tagebuch</button><button class="btn" data-act="form" data-t="idea">+ Idee</button></div>`;
+  return hero + quick + warnHtml + plan + stay + upHtml + listHtml + moneyHtml;
+}
+
+/* ---------- Ansicht: Route ---------- */
+function vRoute() {
+  const seg = `<div class="seg" style="margin-top:12px"><button data-act="routeMode" data-m="stops" aria-pressed="${S.routeMode !== 'days'}">Stationen</button><button data-act="routeMode" data-m="days" aria-pressed="${S.routeMode === 'days'}">Tagesplan</button></div>`;
+  return seg + (S.routeMode === 'days' ? vTage() : vStations());
+}
+function vStations() {
+  const t = trip(), st = stopsSched();
+  if (!st.length) return emptyBox('🗺️', 'Noch keine Stationen. Leg die Orte in der Reihenfolge an, die Daten rechnet die App aus dem Abflug und den Nächten aus.', '<button class="btn pri" data-act="form" data-t="stop">+ Erste Station</button>');
+  const nights = st.reduce((a, s) => a + s.n, 0);
+  const tripN = t.start && t.end ? diffDays(t.start, t.end) : null;
+  const diff = tripN != null ? tripN - nights : null;
+  const books = all('book').filter(active), ideas = all('idea'), d = today();
+  let h = `<div class="card"><div class="row"><div class="grow"><b>${plural(st.length, 'Station', 'Stationen')} · ${plural(nights, 'Nacht', 'Nächte')}</b>
+    <div class="hint">${tripN != null ? (diff === 0 ? 'Passt genau zur Reisedauer.' : diff > 0 ? `Noch ${plural(diff, 'Nacht', 'Nächte')} frei bis zur Rückkehr.` : `${plural(-diff, 'Nacht', 'Nächte')} zu viel für die Reisedauer.`) : 'Reisedaten fehlen noch (Mehr → Einstellungen).'}</div></div></div></div>`;
+  h += st.map((s, i) => {
+    const bs = books.filter((b) => b.stop === s.id || (s.arr && isDate(b.start) && b.start.slice(0, 10) >= s.arr && b.start.slice(0, 10) < s.dep && !b.stop));
+    const now = s.arr && s.arr <= d && d < s.dep;
+    const nIdeas = ideas.filter((x) => x.stop === s.id);
+    const hasStay = s.arr && s.n ? (() => { for (let k = 0; k < s.n; k++) if (!staysOn(addDays(s.arr, k)).length) return false; return true; })() : true;
+    return `<div class="card" ${now ? 'style="border-color:var(--teal);border-width:2px"' : ''}>
+      <div class="row"><div class="grow" data-act="form" data-t="stop" data-id="${s.id}"><div class="hint">${s.arr ? fd(s.arr) + ' – ' + fd(s.dep) : 'Station ' + (i + 1)}${s.region ? ' · ' + esc(s.region) : ''}${now ? ' · <b style="color:var(--teal)">jetzt</b>' : ''}</div><h3>${esc(s.name)}</h3></div>
+        <button class="btn sm" data-act="nights" data-id="${s.id}" data-d="-1" aria-label="Eine Nacht weniger">−</button><b class="num" style="min-width:26px;text-align:center">${s.n}</b><button class="btn sm" data-act="nights" data-id="${s.id}" data-d="1" aria-label="Eine Nacht mehr">+</button></div>
+      ${bs.length ? `<ul class="list" style="margin-top:6px">${bs.map((b) => bookRow(b, true)).join('')}</ul>` : ''}
+      <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+        ${!hasStay ? '<span class="badge warn">Unterkunft fehlt</span>' : ''}
+        ${nIdeas.length ? `<span class="badge" data-act="go" data-v="ideen">💡 ${nIdeas.filter((x) => !x.done).length} Ideen</span>` : ''}
+        <span class="grow"></span>
+        ${s.maps ? `<a class="btn sm" href="${esc(mapsUrl(s.maps))}" target="_blank" rel="noopener">Karte</a>` : ''}
+        <button class="btn sm" data-act="form" data-t="book" data-preset='${esc(JSON.stringify({ kind: 'hotel', stop: s.id, start: s.arr ? s.arr + 'T14:00' : '', end: s.dep ? s.dep + 'T11:00' : '' }))}'>+ Unterkunft</button>
+        <button class="btn sm" data-act="move" data-id="${s.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button><button class="btn sm" data-act="move" data-id="${s.id}" data-d="1" ${i === st.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
+      </div></div>`;
+  }).join('');
+  return h;
+}
+
+/* ---------- Ansicht: Buchungen ---------- */
+function vBuch() {
+  const all_ = all('book');
+  if (!all_.length) return emptyBox('🏨', 'Hier landen Unterkünfte, Flüge, Fähren, Transfers und Touren mit Buchungsnummer, Adresse und Storno-Frist.', '<button class="btn pri" data-act="form" data-t="book">+ Erste Buchung</button>');
+  const f = S.bookFilter;
+  const chips = [['all', 'Alle'], ...Object.entries(KINDS).map(([k, v]) => [k, v[0] + ' ' + v[1]]), ['open', 'Offen zu zahlen']]
+    .map(([k, l]) => `<button class="chip" data-act="bookFilter" data-f="${k}" aria-pressed="${f === k}">${l}</button>`).join('');
+  let list = all_.filter((b) => f === 'all' || (f === 'open' ? b.status === 'booked' : b.kind === f));
+  list.sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  const bs = bookStats();
+  const groups = {};
+  for (const b of list) { const k = isDate(b.start) ? b.start.slice(0, 10) : 'ohne'; (groups[k] = groups[k] || []).push(b); }
+  let h = `<div class="card"><div class="stat"><div><b class="num">${eur(bs.booked)}</b><span>gebucht</span></div><div><b class="num">${eur(bs.paid)}</b><span>bezahlt</span></div><div><b class="num">${eur(bs.open)}</b><span>offen</span></div></div></div><div class="chips">${chips}</div>`;
+  const gaps = nightGaps();
+  if (gaps.length) h += `<div class="card warnbox"><b>${plural(gaps.length, 'Nacht', 'Nächte')} ohne Unterkunft:</b> <span class="hint">${gaps.map((g) => fd(g)).join(', ')}</span></div>`;
+  if (!list.length) h += '<p class="hint" style="margin:12px 4px">Keine Buchungen in dieser Auswahl.</p>';
+  for (const [k, bsx] of Object.entries(groups)) h += `<div class="day">${k === 'ohne' ? 'Ohne Datum' : fd(k, 1)}</div><div class="card" style="margin-top:6px"><ul class="list">${bsx.map((b) => bookRow(b)).join('')}</ul></div>`;
+  return h;
+}
+function showBook(id) {
+  const b = get(id);
+  if (!b) return;
+  const [ic, kl] = KINDS[b.kind] || KINDS.other;
+  const st = STATUS[b.status] || STATUS.booked;
+  const stop = b.stop ? get(b.stop) : null;
+  const nights = isStay(b) && isDate(b.start) && isDate(b.end) ? diffDays(b.start, b.end) : 0;
+  const rows = [
+    ['Beginn', fdt(b.start)], ['Ende', fdt(b.end)], ['Nächte', nights || ''], ['Station', stop ? stop.name : ''],
+    ['Adresse', b.place], ['Buchungsnr.', b.code], ['Gebucht über', b.provider], ['Telefon', b.phone],
+    ['Preis', b.price ? money(b.price, b.cur) + (b.cur === 'IDR' ? ' (≈ ' + eur(toEur(b.price, 'IDR')) + ')' : '') : ''],
+    ['Storno bis', b.cancelUntil ? fd(b.cancelUntil, 1) : ''],
+  ].filter((r) => r[1] !== '' && r[1] != null);
+  const mapTarget = b.maps || b.place;
+  const tel = String(b.phone || '').replace(/[^\d+]/g, '');
+  openSheet(`<div class="row"><div class="ic" style="font-size:30px">${ic}</div><div class="grow"><div class="hint">${kl}</div><h2 style="margin:0">${esc(b.title)}</h2></div><span class="badge ${st[1]}">${st[0]}</span></div>
+    <dl class="kv" style="margin-top:14px">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${b.note ? `<p class="pre" style="margin-top:12px">${esc(b.note)}</p>` : ''}
+    ${attGrid(b.id)}
+    <div class="btns">
+      ${mapTarget ? `<a class="btn" href="${esc(mapsUrl(mapTarget))}" target="_blank" rel="noopener">🗺️ Karte</a>` : ''}
+      ${tel ? `<a class="btn" href="tel:${esc(tel)}">📞 Anrufen</a><a class="btn" href="https://wa.me/${esc(tel.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+      ${b.code ? `<button class="btn" data-act="copy" data-v="${esc(b.code)}">📋 Nr. kopieren</button>` : ''}
+    </div>
+    <div class="btns">
+      ${b.status === 'booked' ? `<button class="btn" data-act="setStatus" data-id="${b.id}" data-s="paid">Als bezahlt markieren</button>` : ''}
+      <button class="btn pri" data-act="form" data-t="book" data-id="${b.id}">Bearbeiten</button><button class="btn" data-act="closeSheet">Schließen</button>
+    </div>`);
+}
+
+/* ---------- Ansicht: Listen ---------- */
+const TPL = {
+  pack: { name: 'Packliste', items: [['Reisepass', 'Dokumente'], ['Flugtickets (Ausdruck oder Handy)', 'Dokumente'], ['Auslandskrankenversicherung (Karte, Notfallnummer)', 'Dokumente'], ['Zwei verschiedene Kreditkarten', 'Geld'], ['Etwas Euro-Bargeld für Notfälle', 'Geld'], ['Ladekabel und Powerbank', 'Technik'], ['Reiseadapter', 'Technik'], ['Wasserdichte Handyhülle / Dry Bag', 'Technik'], ['Sonnencreme (riffreundlich)', 'Gesundheit'], ['Mückenschutz', 'Gesundheit'], ['Reiseapotheke', 'Gesundheit'], ['Badesachen', 'Strand'], ['Schnorchelmaske', 'Strand'], ['Schnelltrocknendes Handtuch', 'Strand'], ['Sarong / Tuch für Tempel', 'Kleidung'], ['Leichte Regenjacke', 'Kleidung'], ['Sandalen', 'Kleidung'], ['Feste Schuhe für Wanderungen', 'Kleidung'], ['Sonnenbrille und Kopfbedeckung', 'Kleidung'], ['Trinkflasche', 'Sonstiges']] },
+  before: { name: 'Vor der Reise', items: [['Gültigkeit der Reisepässe prüfen', 'Dokumente'], ['Einreise und Visum klären', 'Dokumente'], ['Impfberatung (Tropenmedizin)', 'Gesundheit'], ['Auslandskrankenversicherung prüfen', 'Dokumente'], ['Kreditkarten für das Ausland freischalten', 'Geld'], ['Offline-Karten in Google Maps laden', 'Technik'], ['eSIM oder SIM-Karte organisieren', 'Technik'], ['Kopien der Dokumente aufs Handy', 'Dokumente'], ['Unterkünfte buchen', 'Planung'], ['Transfers und Fähren buchen', 'Planung'], ['Zuhause: Pflanzen, Post, Schlüssel', 'Zuhause']] },
+  road: { name: 'Unterwegs', items: [['Bargeld abheben', 'Geld'], ['Rückflug prüfen / Online-Check-in', 'Planung'], ['Wäsche waschen lassen', 'Sonstiges']] },
+};
+function addTemplate(key, intoList) {
+  const tpl = TPL[key];
+  let listId = intoList;
+  if (!listId) { listId = uid(); put({ id: listId, t: 'list', name: tpl.name, ord: Math.max(0, ...all('list').map((s) => s.ord || 0)) + 1 }); }
+  const have = new Set(all('item').filter((i) => i.list === listId).map((i) => i.text.toLowerCase()));
+  let n = 0;
+  for (const [text, cat] of tpl.items) if (!have.has(text.toLowerCase())) { put({ id: uid(), t: 'item', list: listId, text, cat, who: 'both', done: 0 }); n++; }
+  S.listId = listId;
+  toast(n + ' Punkte hinzugefügt');
+}
+function vListen() {
+  const lists = all('list').sort(byOrd);
+  if (!lists.length) return emptyBox('☑️', 'Packliste, To-dos vor der Reise oder Einkaufszettel: Listen zum Abhaken, die sich zwischen beiden Handys abgleichen.',
+    '<button class="btn pri" data-act="form" data-t="list">+ Leere Liste</button><button class="btn" data-act="tpl" data-k="pack">Packliste-Vorlage</button><button class="btn" data-act="tpl" data-k="before">„Vor der Reise“-Vorlage</button>');
+  if (!S.listId || !get(S.listId)) S.listId = lists[0].id;
+  const L0 = get(S.listId);
+  const chips = lists.map((l) => `<button class="chip" data-act="openList" data-id="${l.id}" aria-pressed="${l.id === S.listId}">${esc(l.name)}</button>`).join('') + '<button class="chip" data-act="form" data-t="list">+ Liste</button>';
+  let items = all('item').filter((i) => i.list === S.listId);
+  const total = items.length, dn = items.filter((i) => i.done).length;
+  if (S.listWho === 'me') items = items.filter((i) => !i.who || i.who === 'both' || i.who === String(me()));
+  const open = items.filter((i) => !i.done).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || String(a.cat || '~').localeCompare(String(b.cat || '~')) || a.text.localeCompare(b.text));
+  const done = items.filter((i) => i.done).sort((a, b) => a.text.localeCompare(b.text));
+  const whoMark = (i) => (i.who === '0' || i.who === '1' ? `<span class="badge">${esc(pname(i.who).slice(0, 1))}</span>` : '');
+  const row = (i) => `<li class="li ${i.done ? 'done' : ''}"><button class="chk" data-act="toggle" data-id="${i.id}" role="checkbox" aria-checked="${!!i.done}" aria-label="${esc(i.text)}">${i.done ? '✓' : ''}</button>
+    <div class="main" data-act="form" data-t="item" data-id="${i.id}"><div class="ttl">${esc(i.text)}</div>${i.cat || i.due || i.note ? `<div class="sub">${esc([i.cat, i.due ? 'fällig ' + fd(i.due) : '', i.note ? '📝' : ''].filter(Boolean).join(' · '))}</div>` : ''}</div>${whoMark(i)}</li>`;
+  return `<div class="chips">${chips}</div>
+    <div class="card"><div class="row"><h2 class="grow">${esc(L0.name)}</h2><span class="hint num">${dn} / ${total}</span></div>${progress(dn, total)}
+      <form class="quick" data-form="quickItem"><input id="quickItem" placeholder="Neuer Punkt …" autocomplete="off" enterkeyhint="done"><select id="quickWho" aria-label="Für wen">${whoOpts().map(([v, l]) => `<option value="${v}" ${v === (S.quickWho || 'both') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button class="btn pri" aria-label="Hinzufügen">+</button></form>
+      <div class="seg" style="margin-top:10px"><button data-act="listWho" data-w="all" aria-pressed="${S.listWho === 'all'}">Alle</button><button data-act="listWho" data-w="me" aria-pressed="${S.listWho === 'me'}">Nur meine (${esc(pname(me()))})</button></div>
+      <ul class="list" style="margin-top:6px">${open.map(row).join('') || '<li class="hint" style="padding:10px 0">Alles erledigt 🎉</li>'}</ul>
+      ${done.length ? `<details ${S.showDone ? 'open' : ''} data-act="showDone"><summary>Erledigt (${done.length})</summary><ul class="list">${done.map(row).join('')}</ul></details>` : ''}
+    </div>
+    <div class="btns"><button class="btn sm" data-act="form" data-t="list" data-id="${L0.id}">Umbenennen / löschen</button><button class="btn sm" data-act="resetList">Alle Haken entfernen</button><button class="btn sm" data-act="tplInto" data-k="pack">+ Packliste-Vorlage</button><button class="btn sm" data-act="tplInto" data-k="before">+ To-do-Vorlage</button></div>`;
+}
+
+/* ---------- Ansicht: Kasse ---------- */
+function vKasse() {
+  const t = trip(), es = expStats(), d = today(), ph = tripPhase();
+  const budget = Number(t.budget) || 0, bs = bookStats();
+  const tripDays = t.start && t.end ? diffDays(t.start, t.end) + 1 : 0;
+  const daysWithSpend = Object.keys(es.days).length || 1;
+  let h = `<div class="card"><h3>Umrechnen</h3><div class="conv" style="margin-top:8px"><input id="convIdr" inputmode="decimal" placeholder="Rupiah" data-conv="idr"><span class="eq">=</span><input id="convEur" inputmode="decimal" placeholder="Euro" data-conv="eur"></div><div class="mini" style="margin-top:6px">Kurs ${nf(t.rate, 0)} Rp = 1 € · ändern unter Mehr → Einstellungen</div></div>`;
+  const b0 = es.bal[0];
+  const owe = Math.abs(b0) < 0.005 ? 'Ihr seid quitt.' : b0 > 0 ? `${esc(pname(1))} schuldet ${esc(pname(0))} <b class="num">${eur(b0)}</b>` : `${esc(pname(0))} schuldet ${esc(pname(1))} <b class="num">${eur(-b0)}</b>`;
+  h += `<div class="card"><div class="stat"><div><b class="num">${eur(es.days[d] || 0)}</b><span>heute</span></div><div><b class="num">${eur(es.total)}</b><span>Ausgaben gesamt</span></div><div><b class="num">${eur(es.total / daysWithSpend)}</b><span>Ø pro Tag</span></div></div>
+    ${budget ? (() => { const left = budget - es.total - bs.booked; const remDays = ph.phase === 'during' && ph.total ? ph.total - ph.day + 1 : ph.phase === 'before' ? tripDays : 0; return `<div class="hint" style="margin-top:10px">Budget ${eur(budget)}: ${eur(bs.booked)} gebucht + ${eur(es.total)} ausgegeben, übrig <b>${eur(left)}</b>${remDays ? ` · ≈ ${eur(left / remDays)} pro Tag` : ''}</div>${progress(budget - left, budget, left < 0)}`; })() : ''}
+    <div class="row" style="margin-top:12px"><div class="grow">⚖️ ${owe}</div>${Math.abs(b0) >= 0.005 ? '<button class="btn sm" data-act="settle">Ausgleichen</button>' : ''}</div></div>`;
+  const cats = Object.entries(es.cats).sort((a, b) => b[1] - a[1]);
+  if (cats.length) { const mx = cats[0][1]; h += `<div class="card"><h3>Nach Kategorie</h3>${cats.map(([c, v]) => `<div style="margin-top:8px"><div class="row"><span class="grow">${esc(c)}</span><span class="num">${eur(v)}</span></div>${progress(v, mx)}</div>`).join('')}</div>`; }
+  if (!es.ex.length) return h + emptyBox('💸', 'Noch keine Ausgaben. Mit dem Plus unten trägst du eine ein, in Rupiah oder Euro.');
+  const groups = {};
+  for (const e of es.ex.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.u || 0) - (a.u || 0))) (groups[e.date || 'ohne'] = groups[e.date || 'ohne'] || []).push(e);
+  for (const [k, ex] of Object.entries(groups)) {
+    const sum = ex.filter((e) => e.cat !== 'Ausgleich').reduce((a, e) => a + toEur(e.amount, e.cur, e.rate), 0);
+    h += `<div class="day row"><span class="grow">${k === 'ohne' ? 'Ohne Datum' : fd(k, 1)}</span><span class="num">${eur(sum)}</span></div><div class="card" style="margin-top:6px"><ul class="list">${ex.map((e) => {
+      const forWho = e.split === 'both' || !e.split ? 'für beide' : 'für ' + pname(e.split);
+      return `<li class="li" data-act="form" data-t="exp" data-id="${e.id}"><div class="main"><div class="ttl">${esc(e.note || e.cat)}</div><div class="sub">${esc(e.cat)} · ${esc(pname(e.paidBy))} bezahlt, ${esc(forWho)}</div></div><div class="end num"><b>${money(e.amount, e.cur)}</b>${e.cur === 'IDR' ? `<div class="mini">${eur(toEur(e.amount, e.cur, e.rate))}</div>` : ''}</div></li>`;
+    }).join('')}</ul></div>`;
+  }
+  h += `<div class="btns"><button class="btn sm" data-act="csv">Ausgaben als CSV teilen</button></div>`;
+  return h;
+}
+
+/* ---------- Ansicht: Mehr ---------- */
+function vMehr() {
+  const n = (t) => all(t).length;
+  const last = Object.values(L.lastSync || {}).sort().pop();
+  return `<div class="tiles">
+    <button class="tile" data-act="go" data-v="ideen"><div class="e">💡</div><b>Ideen &amp; Orte</b><span>${n('idea')} gesammelt</span></button>
+    <button class="tile" data-act="go" data-v="tagebuch"><div class="e">📔</div><b>Tagebuch</b><span>${n('note')} Einträge</span></button>
+    <button class="tile" data-act="go" data-v="infos"><div class="e">ℹ️</div><b>Infos &amp; Notfall</b><span>${n('info')} Karten</span></button>
+    <button class="tile" data-act="go" data-v="sync"><div class="e">⇄</div><b>Abgleich</b><span>${last ? 'zuletzt ' + new Date(last).toLocaleDateString('de-DE') : 'noch nie'}</span></button>
+    <button class="tile" data-act="go" data-v="einst"><div class="e">⚙️</div><b>Einstellungen</b><span>Reise, Kurs, Erinnerungen</span></button>
+    <button class="tile" data-act="go" data-v="route"><div class="e">🗺️</div><b>Route</b><span>${n('stop')} Stationen</span></button>
+  </div>`;
+}
+
+/* ---------- Ansicht: Ideen ---------- */
+function vIdeen() {
+  const ideas = all('idea');
+  if (!ideas.length) return emptyBox('💡', 'Sammelt hier Orte, Restaurants und Touren, die ihr unterwegs vielleicht machen wollt, mit Wichtigkeit und Karten-Link.', '<button class="btn pri" data-act="form" data-t="idea">+ Erste Idee</button>');
+  const st = stopsSched();
+  const groups = [...st.map((s) => [s.id, s.name + (s.arr ? ' · ' + fd(s.arr) : '')]), ['', 'Ohne Station']];
+  let h = '';
+  for (const [sid, label] of groups) {
+    const likes = (x) => (x.like0 ? 1 : 0) + (x.like1 ? 1 : 0);
+    const xs = ideas.filter((x) => (x.stop || '') === sid || (sid === '' && x.stop && !get(x.stop))).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || likes(b) - likes(a) || (Number(b.prio) || 0) - (Number(a.prio) || 0) || a.name.localeCompare(b.name));
+    if (!xs.length) continue;
+    h += `<div class="day">${esc(label)}</div><div class="card" style="margin-top:6px"><ul class="list">${xs.map((x) => `<li class="li ${x.done ? 'done' : ''}"><button class="chk" data-act="toggle" data-id="${x.id}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.name)}">${x.done ? '✓' : ''}</button>
+      <div class="main" data-act="form" data-t="idea" data-id="${x.id}"><div class="ttl">${esc(x.name)}</div><div class="sub"><span class="stars">${stars(x.prio)}</span> ${esc(x.cat || '')}${x.price ? ' · ca. ' + eur(x.price) : ''}${x.day ? ' · 📅 ' + fd(x.day) + (x.time ? ' ' + x.time : '') : ''}${x.note ? ' · 📝' : ''}</div>${likes(x) ? `<div class="mini">♥ ${esc([x.like0 ? pname(0) : '', x.like1 ? pname(1) : ''].filter(Boolean).join(' und '))}</div>` : ''}</div>
+      <button class="btn sm like" data-act="like" data-id="${x.id}" aria-pressed="${!!x['like' + me()]}" aria-label="Gefällt mir">${x['like' + me()] ? '♥' : '♡'}</button>
+      ${x.maps ? `<a class="btn sm" href="${esc(mapsUrl(x.maps))}" target="_blank" rel="noopener" aria-label="Karte">🗺️</a>` : ''}</li>`).join('')}</ul></div>`;
+  }
+  return h;
+}
+
+/* ---------- Ansicht: Tagebuch ---------- */
+function vTagebuch() {
+  const ns = all('note').sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.u || 0) - (a.u || 0));
+  if (!ns.length) return emptyBox('📔', 'Ein paar Zeilen pro Tag: Highlight, Sterne, Notizen. Beide können schreiben, alles gleicht sich ab.', '<button class="btn pri" data-act="form" data-t="note">+ Heutiger Eintrag</button>');
+  const t = trip();
+  return ns.map((n) => { const day = t.start && n.date ? diffDays(t.start, n.date) + 1 : null; const st = n.date ? stopOn(n.date) : null; const who = n.by === L.deviceId ? '' : '';
+    return `<div class="card" data-act="form" data-t="note" data-id="${n.id}"><div class="row"><div class="grow"><div class="hint">${fd(n.date, 1)}${day > 0 ? ' · Tag ' + day : ''}${st ? ' · ' + esc(st.name) : ''}</div><h3>${esc(n.title || 'Ohne Titel')}</h3></div><span class="stars">${'★'.repeat(Number(n.rating) || 0)}</span></div>${n.text ? `<p class="pre" style="margin:8px 0 0">${esc(n.text)}</p>` : ''}${who}</div>`; }).join('');
+}
+
+/* ---------- Ansicht: Infos ---------- */
+const INFO_TPL = [
+  ['Notruf', '112 – allgemeiner Notruf\nWeitere Nummern vor Ort ergänzen'],
+  ['Auslandskrankenversicherung', 'Versicherung:\nNotfallnummer:\nVersicherungsnummer:'],
+  ['Botschaft / Konsulat', 'Adresse:\nTelefon:'],
+  ['Karten sperren', 'Sperr-Notruf aus dem Ausland: +49 116 116'],
+  ['Unterkünfte & Kontakte', 'Wichtige Telefonnummern hier sammeln'],
+];
+function vInfos() {
+  const xs = all('info').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || byOrd(a, b));
+  if (!xs.length) return emptyBox('ℹ️', 'Notfallnummern, Versicherung, Botschaft, WLAN-Passwörter: alles, was man ohne Netz schnell braucht.', '<button class="btn pri" data-act="form" data-t="info">+ Info</button><button class="btn" data-act="infoTpl">Vorlage: Notfall-Karten</button>');
+  return xs.map((x) => `<div class="card" data-act="form" data-t="info" data-id="${x.id}"><header><h3>${x.pinned ? '📌 ' : ''}${esc(x.title)}</h3></header><div class="pre">${linkify(x.text || '')}</div>${attsOf(x.id).length ? attGrid(x.id) : `<div class="btns"><button class="btn sm" data-act="attach" data-id="${x.id}">📎 Datei anhängen</button></div>`}</div>`).join('');
+}
+function linkify(s) {
+  return esc(s).replace(/(\+?\d[\d \/-]{5,}\d)/g, (m) => `<a href="tel:${m.replace(/[^\d+]/g, '')}">${m}</a>`).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+/* ---------- Anhänge: Tickets, Belege, Dokumente ----------
+   Die Dateien liegen in IndexedDB (viel Platz, unabhängig vom kleinen localStorage).
+   Im Datenbestand steht nur ein kleiner Eintrag {t:'att', of, name, mime}. Beim Abgleich reisen die Dateien mit. */
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('rp-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const run = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const tx = db.transaction('f', mode); const rq = fn(tx.objectStore('f')); tx.oncomplete = () => res(rq ? rq.result : undefined); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
+  return { get: (k) => run('readonly', (s) => s.get(k)), set: (k, v) => run('readwrite', (s) => s.put(v, k)), del: (k) => run('readwrite', (s) => s.delete(k)) };
+})();
+const attsOf = (id) => all('att').filter((a) => a.of === id).sort((a, b) => (a.u || 0) - (b.u || 0));
+function attGrid(id) {
+  return `<div class="atts">${attsOf(id).map((a) => `<button class="att" data-act="showAtt" data-id="${a.id}">${String(a.mime).startsWith('image/') ? `<img data-att="${a.id}" alt="${esc(a.name)}">` : '📄<br>' + esc(String(a.name).slice(0, 24))}</button>`).join('')}<button class="att" data-act="attach" data-id="${id}">📎<br>Ticket / Beleg</button></div>`;
+}
+async function hydrateThumbs() {
+  for (const img of document.querySelectorAll('img[data-att]')) {
+    if (img.getAttribute('src')) continue;
+    img.setAttribute('src', 'data:,');
+    try { const d = await IDB.get(img.dataset.att); if (d) img.src = d; else img.replaceWith(document.createTextNode('⏳ kommt beim nächsten Abgleich')); } catch (e) {}
+  }
+}
+const readAsDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+async function shrinkImage(dataUrl) {
+  // Auf 1600 px verkleinern: QR-Codes auf Tickets bleiben lesbar, ein Foto hat dann etwa 150 bis 300 kB
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = dataUrl; });
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.72);
+}
+function reopenParent(of) { const p = get(of); if (p && p.t === 'book') showBook(of); else { closeSheet(); render(); } }
+async function showAtt(id) {
+  const a = get(id);
+  if (!a) return;
+  let d = null;
+  try { d = await IDB.get(id); } catch (e) {}
+  openSheet(`<div class="viewer"><h2>${esc(a.name)}</h2>
+    ${!d ? '<p class="hint">Die Datei ist auf diesem Handy noch nicht da. Sie kommt beim nächsten Abgleich mit.</p>' : String(a.mime).startsWith('image/') ? `<img src="${d}" alt="${esc(a.name)}">` : '<p class="hint">PDF: Mit „Öffnen / Teilen“ an einen PDF-Betrachter geben.</p>'}
+    <div class="btns">${d ? `<button class="btn pri" data-act="shareAtt" data-id="${id}">Öffnen / Teilen</button>` : ''}<button class="btn" data-act="closeAtt" data-of="${esc(a.of)}">Zurück</button><button class="btn warn" data-act="delAtt" data-id="${id}">Löschen</button></div></div>`);
+}
+async function shareAtt(id) {
+  const a = get(id);
+  let d = null;
+  try { d = await IDB.get(id); } catch (e) {}
+  if (!a || !d) return;
+  const ext = a.mime === 'application/pdf' ? '.pdf' : String(a.mime).startsWith('image/') ? '.jpg' : '';
+  const name = (String(a.name).replace(/\.[^.]+$/, '').replace(/[^\w\-äöüÄÖÜß ]+/g, '_').trim() || 'anhang') + ext;
+  const FS = cap('Filesystem'), SH = cap('Share');
+  if (FS && SH) {
+    try { const r = await FS.writeFile({ path: name, data: d.split(',')[1], directory: 'CACHE' }); await SH.share({ title: a.name, files: [r.uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('Teilen nicht möglich'); }
+    return;
+  }
+  const l = document.createElement('a'); l.href = d; l.download = name; document.body.appendChild(l); l.click(); l.remove();
+}
+$('#attIn').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  const of = S.attFor;
+  if (!f || !of) return;
+  try {
+    let data = await readAsDataURL(f), mime = f.type || 'application/octet-stream';
+    if (mime.startsWith('image/')) { data = await shrinkImage(data); mime = 'image/jpeg'; }
+    else if (f.size > 4e6) { toast('Datei zu groß (höchstens 4 MB)'); return; }
+    const id = uid();
+    await IDB.set(id, data);
+    put({ id, t: 'att', of, name: f.name || 'Anhang', mime, size: Math.round(data.length * 0.75) });
+    toast('Angehängt');
+    reopenParent(of);
+  } catch (err) { toast('Anhängen hat nicht geklappt'); }
+});
+
+/* ---------- Ansicht: Abgleich ---------- */
+function vSync() {
+  const o = pname(other());
+  const last = Object.entries(L.lastSync || {}).sort((a, b) => b[1] - a[1]);
+  const recs = Object.values(S.recs);
+  return `<div class="card"><h2>Mit ${esc(o)} abgleichen</h2>
+    <p class="hint">Funktioniert ohne Internet über Bluetooth und WLAN Direct. Beide Handys nebeneinander, beide öffnen diese Seite und tippen auf „Abgleichen“. Danach sind beide auf demselben Stand, nichts wird überschrieben: Pro Eintrag und Feld gilt die neuere Änderung.</p>
+    <div class="btns"><button class="btn pri" data-act="nearby" ${S.syncing ? 'disabled' : ''}>${S.syncing ? 'Suche läuft …' : '⇄ Abgleichen'}</button>${S.syncing ? '<button class="btn" data-act="stopNearby">Abbrechen</button>' : ''}</div>
+    <div class="log" id="syncLog">${S.syncLines.length ? S.syncLines.map((l) => `<div>${esc(l)}</div>`).join('') : '<span class="hint">Bereit.</span>'}</div>
+    ${last.length ? `<p class="mini" style="margin-top:10px">${last.map(([n, t]) => `Zuletzt mit ${esc(n)}: ${new Date(t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`).join('<br>')}</p>` : ''}</div>
+  <div class="card"><h3>Ohne Bluetooth: Abgleich-Datei</h3><p class="hint">Datei per WhatsApp, Quick Share oder Mail an ${esc(o)} schicken, dort „Datei einlesen“. Das wird genauso zusammengeführt. Die Datei ist zugleich eine vollständige Sicherung.</p>
+    <div class="btns"><button class="btn" data-act="exportFile">Datei teilen</button><button class="btn" data-act="importFile">Datei einlesen</button></div></div>
+  <p class="mini" style="margin:12px 4px">Dieses Handy: ${esc(pname(me()))} · Gerät ${esc(L.deviceId)} · ${recs.filter((r) => !r.del).length} Einträge${recs.some((r) => r.del) ? `, ${recs.filter((r) => r.del).length} gelöscht markiert` : ''}</p>`;
+}
+function syncLog(msg, reset) {
+  if (reset) S.syncLines = [];
+  if (msg) S.syncLines.push(msg);
+  S.syncLines = S.syncLines.slice(-8);
+  const el = $('#syncLog');
+  if (el) el.innerHTML = S.syncLines.map((l) => `<div>${esc(l)}</div>`).join('') || '<span class="hint">Bereit.</span>';
+}
+async function snapshot() {
+  const o = { app: 'reiseplaner', v: 1, from: { name: pname(me()), device: L.deviceId }, at: Date.now(), recs: Object.values(S.recs), files: {} };
+  for (const a of all('att')) { try { const d = await IDB.get(a.id); if (d) o.files[a.id] = d; } catch (e) {} }
+  return o;
+}
+async function applySnapshot(o) {
+  if (!o || o.app !== 'reiseplaner' || !Array.isArray(o.recs)) throw new Error('Das ist keine Datei vom Reiseplaner.');
+  const r = CORE.mergeInto(S.recs, o.recs);
+  saveAll();
+  r.files = 0;
+  for (const [id, d] of Object.entries(o.files || {})) {
+    const a = get(id);
+    if (!a || a.t !== 'att' || typeof d !== 'string' || !d.startsWith('data:')) continue;
+    try { if (!(await IDB.get(id))) { await IDB.set(id, d); r.files++; } } catch (e) {}
+  }
+  for (const x of Object.values(S.recs)) if (x.t === 'att' && x.del) IDB.del(x.id).catch(() => {});
+  changed();
+  if (o.from && o.from.name && o.from.device !== L.deviceId) { L.lastSync[o.from.name] = Date.now(); saveLocal(); }
+  return r;
+}
+const summary = (r) => (r.added + r.changed + r.removed + (r.files || 0) === 0 ? 'Schon auf dem gleichen Stand.' : `Übernommen: ${r.added} neu, ${r.changed} geändert, ${r.removed} gelöscht${r.files ? ', ' + plural(r.files, 'Datei', 'Dateien') : ''}.`);
+async function startNearby() {
+  const NS = nearby();
+  if (!NS) { syncLog('Der direkte Abgleich geht nur in der Android-App. Hier bitte die Abgleich-Datei nutzen.', true); return; }
+  if (S.syncing) return;
+  S.syncing = true; S.syncLines = []; render();
+  const subs = [];
+  let finished = false;
+  const done = async (ok) => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(S.syncTimer);
+    for (const h of subs) { try { await h.remove(); } catch (e) {} }
+    if (!ok) { try { await NS.stop(); } catch (e) {} }
+    S.syncing = false; render();
+  };
+  try {
+    subs.push(await NS.addListener('status', (e) => {
+      syncLog(e.msg);
+      if (e.state === 'error') done(false);
+      // Verbunden: Die Suche ist vorbei, für die Übertragung (mit Fotos) gibt es mehr Zeit
+      if (e.state === 'connected') { clearTimeout(S.syncTimer); S.syncTimer = setTimeout(() => { syncLog('Übertragung dauert zu lange, bitte noch einmal versuchen.'); done(false); }, 300000); }
+    }));
+    subs.push(await NS.addListener('received', async (e) => {
+      try { const r = await applySnapshot(JSON.parse(e.data)); syncLog(summary(r)); } catch (err) { syncLog('Daten vom anderen Handy unlesbar: ' + err.message); }
+    }));
+    subs.push(await NS.addListener('finished', () => { toast('Abgleich fertig'); done(true); }));
+    S.syncTimer = setTimeout(() => { syncLog('Kein Handy gefunden. Ist der Abgleich auf beiden Handys gestartet und Bluetooth an?'); done(false); }, 90000);
+    await NS.start({ name: pname(me()) + '#' + L.deviceId, payload: JSON.stringify(await snapshot()) });
+  } catch (err) { syncLog((err && err.message) || String(err)); done(false); }
+}
+async function offerFile(filename, data, mime) {
+  const FS = cap('Filesystem'), SH = cap('Share');
+  if (FS && SH) {
+    try { const r = await FS.writeFile({ path: filename, data, directory: 'CACHE', encoding: 'utf8' }); await SH.share({ title: filename, files: [r.uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('Teilen nicht möglich'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: mime || 'application/json' }));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('#fileIn').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { const r = await applySnapshot(JSON.parse(await f.text())); toast(summary(r)); syncLog('Datei: ' + summary(r)); } catch (err) { toast(err.message && err.message.startsWith('Das ist') ? err.message : 'Datei nicht lesbar'); }
+});
+
+/* ---------- Ansicht: Einstellungen ---------- */
+function vEinst() {
+  const t = trip();
+  return `<div class="card"><header><h3>Reise</h3><button class="btn sm" data-act="form" data-t="trip">Bearbeiten</button></header>
+    <dl class="kv"><dt>Name</dt><dd>${esc(t.name)}</dd><dt>Zeitraum</dt><dd>${t.start ? fd(t.start, 1) + ' – ' + (t.end ? fd(t.end, 1) : '?') : 'noch offen'}</dd><dt>Reisende</dt><dd>${esc(t.p0)} und ${esc(t.p1)}</dd><dt>Kurs</dt><dd>${nf(t.rate, 0)} Rp = 1 €</dd><dt>Budget</dt><dd>${t.budget ? eur(Number(t.budget)) : '–'}</dd></dl>
+    <p class="mini" style="margin-top:8px">Diese Angaben gelten für beide Handys und werden mit abgeglichen.</p></div>
+  <div class="card"><h3>Dieses Handy gehört</h3><div class="seg" style="margin-top:8px"><button data-act="setMe" data-i="0" aria-pressed="${me() === 0}">${esc(t.p0)}</button><button data-act="setMe" data-i="1" aria-pressed="${me() === 1}">${esc(t.p1)}</button></div></div>
+  <div class="card"><h3>Erinnerungen</h3><label class="cb"><input type="checkbox" data-act="notif" ${L.notif ? 'checked' : ''}> Check-in, Abfahrten (3 Std. vorher), Storno-Fristen und fällige To-dos</label>${S.native ? '' : '<p class="mini">Nur in der Android-App.</p>'}</div>
+  <div class="card"><h3>Darstellung</h3><div class="seg" style="margin-top:8px">${[['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => `<button data-act="theme" data-v="${k}" aria-pressed="${(L.theme || 'auto') === k}">${l}</button>`).join('')}</div></div>
+  <div class="card"><h3>Sicherung</h3><p class="hint">Alles liegt nur auf den Handys. Die Abgleich-Datei ist gleichzeitig die Sicherung, am besten ab und zu teilen und aufheben.</p><div class="btns"><button class="btn" data-act="exportFile">Sicherung teilen</button><button class="btn" data-act="importFile">Sicherung einlesen</button></div></div>
+  <p class="mini" style="margin:12px 4px">Reiseplaner · Version <span id="ver">–</span></p>`;
+}
+function applyTheme() { const th = L.theme || 'auto'; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = th; }
+
+/* ---------- Erinnerungen ---------- */
+const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
+async function reschedule() {
+  const LN = cap('LocalNotifications');
+  if (!LN) return;
+  try { const p = await LN.getPending(); if (p.notifications && p.notifications.length) await LN.cancel({ notifications: p.notifications.map((n) => ({ id: n.id })) }); } catch (e) {}
+  if (!L.notif) return;
+  const now = Date.now(), list = [];
+  const add = (key, at, title, body) => { if (at && at.getTime() > now + 60000) list.push({ id: hash(key), title, body: body || '', schedule: { at } }); };
+  const at = (day, hm) => { const d = pd(day); const [h, m] = hm.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+  for (const b of all('book')) {
+    if (!active(b) || !isDate(b.start)) continue;
+    const [ic] = KINDS[b.kind] || KINDS.other;
+    const body = [b.code ? 'Nr. ' + b.code : '', b.place].filter(Boolean).join(' · ');
+    if (b.kind === 'hotel') add(b.id + ':in', at(b.start, '09:00'), ic + ' Heute Check-in: ' + b.title, body);
+    else if (b.start.length > 10) add(b.id + ':go', new Date(pdt(b.start).getTime() - 3 * 3600e3), ic + ' In 3 Stunden: ' + b.title, body);
+    else add(b.id + ':go', at(b.start, '08:00'), ic + ' Heute: ' + b.title, body);
+    if (b.cancelUntil) { add(b.id + ':st2', at(addDays(b.cancelUntil, -2), '10:00'), '⏳ Storno-Frist in 2 Tagen: ' + b.title, 'Kostenlos stornierbar bis ' + fd(b.cancelUntil, 1)); add(b.id + ':st0', at(b.cancelUntil, '09:00'), '⏳ Heute letzter Storno-Tag: ' + b.title, ''); }
+  }
+  for (const i of all('item')) if (!i.done && i.due && (i.who === 'both' || !i.who || i.who === String(me()))) add(i.id + ':due', at(i.due, '09:00'), '☑️ Fällig: ' + i.text, '');
+  list.sort((a, b) => a.schedule.at - b.schedule.at);
+  try { if (list.length) await LN.schedule({ notifications: list.slice(0, 60) }); } catch (e) { console.log('AT_NOTIF_ERR ' + e.message); }
+}
+async function toggleNotif(on) {
+  const LN = cap('LocalNotifications');
+  if (on && LN) { try { const p = await LN.requestPermissions(); if (p.display !== 'granted') { toast('Benachrichtigungen sind für die App ausgeschaltet'); on = false; } } catch (e) { on = false; } }
+  L.notif = !!on; saveLocal(); reschedule(); render();
+  if (on) toast('Erinnerungen an');
+}
+
+/* ---------- Aktionen ---------- */
+const ACT = {
+  go: (d) => go(d.v),
+  form: (d) => openForm(d.t, d.id, d.preset ? JSON.parse(d.preset) : null),
+  saveForm, delForm, closeSheet,
+  showBook: (d) => showBook(d.id),
+  setStatus: (d) => { patch(d.id, { status: d.s }); showBook(d.id); toast('Als bezahlt markiert'); },
+  copy: async (d) => { try { await navigator.clipboard.writeText(d.v); toast('Kopiert'); } catch (e) { toast(d.v); } },
+  bookFilter: (d) => { S.bookFilter = d.f; render(); },
+  openList: (d) => { S.listId = d.id; go('listen'); },
+  toggle: (d) => { const r = get(d.id); if (r) patch(d.id, { done: r.done ? 0 : 1 }); },
+  listWho: (d) => { S.listWho = d.w; render(); },
+  resetList: () => { if (!confirmTwice('reset')) return; for (const i of all('item').filter((i) => i.list === S.listId && i.done)) patch(i.id, { done: 0 }); toast('Haken entfernt'); },
+  tpl: (d) => addTemplate(d.k),
+  tplInto: (d) => addTemplate(d.k, S.listId),
+  showDone: (d, el, e) => { if (e.target.tagName === 'SUMMARY') S.showDone = !el.open; },
+  dayplan: () => { S.routeMode = 'days'; go('route'); const el = document.getElementById('day-' + today()); if (el) el.scrollIntoView({ block: 'start' }); },
+  routeMode: (d) => { S.routeMode = d.m; render(); if (d.m === 'days') { const el = document.getElementById('day-' + today()); if (el) el.scrollIntoView({ block: 'start' }); } },
+  like: (d) => { const r = get(d.id); if (r) { const k = 'like' + me(); patch(d.id, { [k]: r[k] ? 0 : 1 }); } },
+  attach: (d) => { S.attFor = d.id; $('#attIn').click(); },
+  showAtt: (d) => showAtt(d.id),
+  closeAtt: (d) => reopenParent(d.of),
+  shareAtt: (d) => shareAtt(d.id),
+  delAtt: (d) => { if (!confirmTwice('att' + d.id)) return; const a = get(d.id); remove(d.id); IDB.del(d.id).catch(() => {}); toast('Anhang gelöscht'); if (a) reopenParent(a.of); },
+  nights: (d) => { const s = get(d.id); if (s) patch(d.id, { nights: Math.max(0, (Number(s.nights) || 0) + Number(d.d)) }); },
+  move: (d) => {
+    const st = all('stop').sort(byOrd), i = st.findIndex((s) => s.id === d.id), j = i + Number(d.d);
+    if (i < 0 || j < 0 || j >= st.length) return;
+    st.forEach((s, k) => { if ((s.ord || 0) !== k + 1) patch(s.id, { ord: k + 1 }); });
+    const a = get(st[i].id), b = get(st[j].id);
+    patch(a.id, { ord: j + 1 }); patch(b.id, { ord: i + 1 });
+  },
+  settle: () => {
+    const b0 = expStats().bal[0];
+    if (Math.abs(b0) < 0.005) return;
+    const debtor = b0 > 0 ? 1 : 0;
+    openForm('exp', null, { amount: Math.round(Math.abs(b0) * 100) / 100, cur: 'EUR', cat: 'Ausgleich', paidBy: String(debtor), split: String(1 - debtor), note: 'Ausgleich ' + pname(debtor) + ' → ' + pname(1 - debtor) });
+  },
+  csv: () => {
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = [['Datum', 'Wofür', 'Kategorie', 'Betrag', 'Währung', 'Euro', 'Bezahlt von', 'Für'].map(q).join(';')];
+    for (const e of all('exp').sort((a, b) => (a.date || '').localeCompare(b.date || ''))) rows.push([e.date, e.note, e.cat, nf(e.amount, e.cur === 'IDR' ? 0 : 2), e.cur, nf(toEur(e.amount, e.cur, e.rate)), pname(e.paidBy), e.split === 'both' || !e.split ? 'Beide' : pname(e.split)].map(q).join(';'));
+    offerFile('reiseplaner-ausgaben.csv', '﻿' + rows.join('\n'), 'text/csv');
+  },
+  infoTpl: () => { INFO_TPL.forEach(([title, text], k) => put({ id: uid(), t: 'info', title, text, ord: k + 1, pinned: k === 0 ? 1 : 0 })); toast('Vorlage angelegt, bitte ergänzen'); },
+  nearby: () => startNearby(),
+  stopNearby: async () => { const NS = nearby(); try { await NS?.stop(); } catch (e) {} clearTimeout(S.syncTimer); S.syncing = false; syncLog('Abgebrochen.'); render(); },
+  exportFile: async () => offerFile(`reiseplaner-${pname(me()).toLowerCase()}-${today()}.json`, JSON.stringify(await snapshot())),
+  importFile: () => $('#fileIn').click(),
+  setMe: (d) => { L.me = Number(d.i); saveLocal(); render(); reschedule(); },
+  theme: (d) => { L.theme = d.v; saveLocal(); applyTheme(); render(); },
+  onboard: (d) => {
+    const n0 = $('#ob0').value.trim() || 'Tom', n1 = $('#ob1').value.trim() || 'Susanna';
+    const t = trip(), diff = {};
+    if (n0 !== t.p0) diff.p0 = n0;
+    if (n1 !== t.p1) diff.p1 = n1;
+    if (Object.keys(diff).length) put(Object.assign({}, get('trip') || { id: 'trip', t: 'trip' }, diff));
+    L.me = Number(d.i); saveLocal(); closeSheet(); render();
+  },
+};
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href]')) return; // Links (Karte, Telefon) normal öffnen
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el.tagName === 'INPUT') return; // Checkboxen laufen über "change"
+  const a = el.dataset.act;
+  if (!ACT[a]) return;
+  if (el.tagName === 'BUTTON' || el.dataset.act !== 'showDone') e.preventDefault();
+  if (el.tagName === 'DETAILS') { if (e.target.tagName === 'SUMMARY') ACT[a](el.dataset, el, e); return; }
+  ACT[a](el.dataset, el, e);
+});
+document.addEventListener('change', (e) => { const t = e.target; if (t.dataset.act === 'notif') toggleNotif(t.checked); });
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.dataset.form === 'quickItem') {
+    const inp = $('#quickItem'), text = inp.value.trim();
+    S.quickWho = $('#quickWho').value;
+    if (!text || !S.listId) return;
+    put({ id: uid(), t: 'item', list: S.listId, text, who: S.quickWho, done: 0 });
+    setTimeout(() => { const i = $('#quickItem'); if (i) i.focus(); }, 10);
+  }
+  if (e.target.id === 'recForm') saveForm();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target, k = t.dataset.conv;
+  if (!k) return;
+  const rate = Number(trip().rate) || 1, v = Number(String(t.value).replace(/\./g, '').replace(',', '.'));
+  if (k === 'idr') $('#convEur').value = t.value === '' ? '' : nf(v / rate);
+  else $('#convIdr').value = t.value === '' ? '' : nf(v * rate, 0);
+});
+
+/* ---------- Navigation und Rahmen ---------- */
+const SUB = ['ideen', 'tagebuch', 'infos', 'sync', 'einst'];
+const TITLES = { ideen: 'Ideen & Orte', tagebuch: 'Tagebuch', infos: 'Infos & Notfall', sync: 'Abgleich', einst: 'Einstellungen' };
+const FAB = { route: 'stop', buch: 'book', kasse: 'exp', ideen: 'idea', tagebuch: 'note', infos: 'info' };
+function go(v) { S.view = v; if (!$('#sheet').hidden) closeSheet(); render(); window.scrollTo(0, 0); }
+function render() {
+  const t = trip(), ph = tripPhase();
+  $('#hName').textContent = SUB.includes(S.view) ? TITLES[S.view] : t.name;
+  $('#hSub').textContent = SUB.includes(S.view) ? t.name : t.start ? (ph.phase === 'before' ? `in ${plural(ph.days, 'Tag', 'Tagen')} · ` : ph.phase === 'during' ? `Tag ${ph.day}${ph.total ? '/' + ph.total : ''} · ` : '') + fd(t.start) + (t.end ? ' – ' + fd(t.end, 1) : '') : 'Reisedaten fehlen';
+  const fn = { heute: vHeute, route: vRoute, buch: vBuch, listen: vListen, kasse: vKasse, mehr: vMehr, ideen: vIdeen, tagebuch: vTagebuch, infos: vInfos, sync: vSync, einst: vEinst }[S.view] || vHeute;
+  const back = SUB.includes(S.view) ? '<button class="btn sm" data-act="go" data-v="mehr" style="margin-top:4px">← Mehr</button>' : '';
+  // Fokus und Eingabe im Schnell-Eintrag erhalten
+  const qi = $('#quickItem'), keep = qi && document.activeElement === qi ? qi.value : null;
+  $('#main').innerHTML = back + fn();
+  if (keep !== null) { const n = $('#quickItem'); if (n) { n.value = keep; n.focus(); } }
+  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-current', b.dataset.v === S.view || (SUB.includes(S.view) && b.dataset.v === 'mehr') ? 'page' : 'false');
+  const ft_ = FAB[S.view];
+  const fab = $('#fab');
+  fab.hidden = !ft_;
+  fab.onclick = ft_ ? () => openForm(ft_) : null;
+  const ver = $('#ver');
+  if (ver) ver.textContent = S.version || 'Browser';
+  hydrateThumbs();
+}
+function onboarding() {
+  const t = trip();
+  openSheet(`<h2>Willkommen im Reiseplaner</h2><p class="hint">Alles bleibt auf euren Handys. Abgeglichen wird direkt per Bluetooth, ohne Cloud.</p>
+    <div class="form" style="margin-top:10px"><label class="f">Person 1<input id="ob0" value="${esc(t.p0)}"></label><label class="f">Person 2<input id="ob1" value="${esc(t.p1)}"></label></div>
+    <p style="margin:14px 0 6px"><b>Wem gehört dieses Handy?</b></p>
+    <div class="btns"><button class="btn pri" data-act="onboard" data-i="0">Mir (Person 1)</button><button class="btn pri" data-act="onboard" data-i="1">Mir (Person 2)</button></div>`);
+}
+
+async function init() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('today') && /^\d{4}-\d{2}-\d{2}$/.test(qs.get('today'))) S.fakeToday = qs.get('today');
+  loadAll();
+  applyTheme();
+  render();
+  if (L.me !== 0 && L.me !== 1) onboarding();
+  const App = cap('App');
+  if (App) {
+    App.addListener('backButton', () => { if (!$('#sheet').hidden) closeSheet(); else if (S.view !== 'heute') go(SUB.includes(S.view) ? 'mehr' : 'heute'); else App.exitApp(); });
+    App.addListener('resume', () => render());
+    try { const i = await App.getInfo(); S.version = i.version; render(); } catch (e) {}
+  }
+  if (S.native) { reschedule(); console.log('AT_READY plugins=' + Object.keys(window.Capacitor.Plugins || {}).join(',') + ' nearby=' + !!nearby()); }
+}
+setInterval(() => { if (S.view === 'heute' && $('#sheet').hidden && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);
+window.addEventListener('error', (e) => console.log('AT_ERROR ' + e.message));
+init();
+</script>
+</body>
+</html>

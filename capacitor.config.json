@@ -1,0 +1,9 @@
+{
+  "appId": "de.schrewe.reiseplaner",
+  "appName": "Reiseplaner",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "loggingBehavior": "production"
+}

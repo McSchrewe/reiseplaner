@@ -1,0 +1,23 @@
+# Reiseplaner
+
+Reisebegleiter für Tom und Susanna als Android-App. Funktioniert offline, die Daten bleiben auf den Handys. Die beiden Handys gleichen sich direkt ab, ohne Cloud.
+
+## Funktionen
+
+- **Heute**: Countdown bzw. Reisetag, aktuelle Station, Uhrzeit am Reiseziel und zu Hause, heutige Pläne, Unterkunft für die Nacht, Hinweise (Storno-Fristen, Nächte ohne Unterkunft, fällige To-dos), Geld-Überblick
+- **Route**: Stationen mit Nächten (+/−, Reihenfolge ändern), Daten werden aus dem Abflug berechnet; **Tagesplan** mit allen Buchungen, Check-outs und eingeplanten Ideen pro Tag
+- **Buchungen**: Unterkünfte, Flüge, Fähren, Transfers, Touren mit Buchungsnummer, Adresse, Telefon/WhatsApp, Storno-Frist, Preis und Status; **Tickets und Belege als Foto oder PDF** zum Offline-Vorzeigen
+- **Listen**: Packliste, To-dos vor der Reise und eigene Listen zum Abhaken, pro Person oder für beide, mit Fälligkeit
+- **Kasse**: Ausgaben in Rupiah oder Euro, wer bezahlt hat und für wen, Ausgleich zwischen beiden, Budget, Kategorien, Umrechner, CSV-Export
+- **Ideen & Orte**: Wunschliste pro Station mit Wichtigkeit, Herzen von beiden, Karten-Link, einplanbar auf einen Tag
+- **Tagebuch**, **Infos & Notfall** (mit Anhängen, z. B. Versicherungskarte), **Erinnerungen** (Check-in, Abfahrt, Storno-Frist, To-dos)
+
+## Abgleich
+
+- Direkt per Nearby Connections (Bluetooth + WLAN Direct), ohne Internet: `android/app/src/main/java/.../NearbySyncPlugin.java`
+- Ersatzweg: Abgleich-Datei (JSON) per WhatsApp/Quick Share; die Datei ist zugleich die Sicherung
+- Zusammenführen pro Eintrag und Feld, neuere Änderung gewinnt, Löschungen als Markierung (`CORE` in `src/index.html`, Tests in `tools/merge-test.mjs`)
+
+## Bauen
+
+GitHub Actions baut bei jedem Push auf `main` die signierte APK, testet das Zusammenführen und startet die App im Emulator. Die neueste APK liegt im Branch `apk`.

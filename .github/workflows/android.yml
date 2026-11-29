@@ -1,0 +1,89 @@
+name: Android-App bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Web-Teil bauen und ins Android-Projekt kopieren
+        run: |
+          npm run build
+          npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Zusammenführen testen
+        run: npm test
+
+      - name: APK bauen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          if ! ./gradlew --no-daemon assembleRelease 2>&1 | tee ../gradle.log; then
+            msg=$(grep -A25 -E "What went wrong|error:|e: " ../gradle.log | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error title=Gradle-Fehler::$msg"
+            exit 1
+          fi
+          cp app/build/outputs/apk/release/app-release.apk ../reiseplaner.apk
+
+      - name: KVM für den Emulator freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Starttest im Android-Emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/emulator-smoke.sh reiseplaner.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reiseplaner-apk
+          path: |
+            reiseplaner*.apk
+            emulator-start.png
+            logcat.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # Die signierte APK landet zusätzlich im Branch "apk" (immer nur die neueste Version).
+      # So kann Claude sie per git abholen und direkt in den Chat stellen, ohne dass das Repo öffentlich sein muss.
+      - name: APK in den Branch "apk" legen
+        run: |
+          mkdir -p /tmp/apk
+          cp reiseplaner.apk "/tmp/apk/reiseplaner-0.1.${GITHUB_RUN_NUMBER}.apk"
+          cp emulator-start.png logcat.txt /tmp/apk/ 2>/dev/null || true
+          printf "version=0.1.%s\ncommit=%s\n" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > /tmp/apk/BUILD.txt
+          cd /tmp/apk
+          git init -q -b apk
+          git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -q -m "APK 0.1.${GITHUB_RUN_NUMBER} aus ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Reiseplaner</string>
+    <string name="title_activity_main">Reiseplaner</string>
+    <string name="package_name">de.schrewe.reiseplaner</string>
+    <string name="custom_url_scheme">de.schrewe.reiseplaner</string>
+</resources>

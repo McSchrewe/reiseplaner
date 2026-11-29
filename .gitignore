@@ -1,0 +1,9 @@
+node_modules/
+www/
+*.keystore
+*.jks
+signing*.txt
+.DS_Store
+
+# Der App-Schlüssel liegt bewusst im (privaten) Repo, damit Updates passen
+!android/app/reiseplaner.keystore
