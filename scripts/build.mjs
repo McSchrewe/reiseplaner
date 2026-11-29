@@ -25,6 +25,9 @@ let html = readFileSync('src/index.html', 'utf8');
 const marker = '<script>\n"use strict";';
 if (html.split(marker).length !== 2) throw new Error('App-Skript nicht eindeutig gefunden');
 const tags = Object.keys(vendor).map((n) => `<script src="vendor/${n}"></script>`).join('\n');
-html = html.replace(marker, `${tags}\n${marker}`);
+// Startdaten aus dem Excel-Planer
+writeFileSync(`${out}/seed.js`, readFileSync('src/seed.js', 'utf8'));
+const seedTag = '<script src="seed.js"></script>';
+html = html.replace(marker, `${tags}\n${seedTag}\n${marker}`);
 writeFileSync(`${out}/index.html`, html);
 console.log('www/ gebaut');

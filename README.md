@@ -12,6 +12,10 @@ Reisebegleiter für Tom und Susanna als Android-App. Funktioniert offline, die D
 - **Ideen & Orte**: Wunschliste pro Station mit Wichtigkeit, Herzen von beiden, Karten-Link, einplanbar auf einen Tag
 - **Tagebuch**, **Infos & Notfall** (mit Anhängen, z. B. Versicherungskarte), **Erinnerungen** (Check-in, Abfahrt, Storno-Frist, To-dos)
 
+## Startdaten aus dem Excel-Planer
+
+`src/seed.js` enthält die geplante Reise (Abflug Sa 4.9.2027, 20 Nächte): Stationen mit Wegen, Tagesprogramm, Platzhalter-Buchungen mit Preisschätzungen (Mittelklasse), To-dos mit Fristen relativ zum Abflug, Packliste, Dokumente, Notfall-Infos, Sprachführer und Budgetplan (7.275 €). Geladen wird beim ersten Start oder unter Einstellungen. Feste IDs und Zeitstempel 1 sorgen dafür, dass beide Handys identische Einträge haben und eigene Änderungen immer gewinnen. Platzhalter-Buchungen (Status „Idee“) und das Tagesprogramm wandern mit, wenn sich Abflug oder Nächte ändern.
+
 ## Abgleich
 
 - Direkt per Nearby Connections (Bluetooth + WLAN Direct), ohne Internet: `android/app/src/main/java/.../NearbySyncPlugin.java`
