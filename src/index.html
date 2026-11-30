@@ -150,6 +150,11 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}
 .wx span{display:block}
 .facts{margin:6px 0 0;padding-left:18px}
 .facts li{margin:6px 0;line-height:1.45}
+.cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.cmp th,.cmp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{font-size:13px;color:var(--mute)}
+.cmp tbody th{font-weight:500;color:var(--mute);width:38%}
+.cmp td.win{color:var(--teal);font-weight:700}
 .bad{color:var(--bad)}
 .atts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
 .att{border:1px solid var(--line);border-radius:12px;background:var(--soft);height:88px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:12px;text-align:center;padding:4px;color:var(--ink)}
@@ -263,7 +268,12 @@ function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify(L)); } ca
 function put(rec) { const r = CORE.stamp(S.recs[rec.id], rec, Date.now(), L.deviceId); S.recs[r.id] = r; saveAll(); changed(); return r; }
 function patch(id, obj) { const old = S.recs[id] || { id, t: id }; return put(Object.assign({}, old, obj)); }
 function remove(id) { const old = S.recs[id]; if (old) put(Object.assign({}, old, { del: 1 })); }
-function all(t) { return Object.values(S.recs).filter((r) => r.t === t && !r.del); }
+// Routenvarianten: Einträge mit var gehören nur zu einer Route (A = Original, B = Segeltörn), alle anderen zu beiden
+const VAR_T = new Set(['stop', 'book', 'idea', 'item']);
+const VARS = { A: 'Original', B: '⛵ Segeltörn' };
+const route = () => { const r = S.recs.trip; return r && r.route === 'B' ? 'B' : 'A'; };
+const inVar = (r, v) => !r.var || r.var === (v || route());
+function all(t) { const v = VAR_T.has(t) ? route() : null; return Object.values(S.recs).filter((r) => r.t === t && !r.del && (!v || !r.var || r.var === v)); }
 function get(id) { const r = S.recs[id]; return r && !r.del ? r : null; }
 const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0) || String(a.id).localeCompare(String(b.id));
 let renderTimer = 0, notifTimer = 0;
@@ -331,7 +341,8 @@ const SPEC = {
     { k: 'tz', l: 'Zeitzone am Reiseziel', type: 'select', opts: TZS, full: 1 }] },
   stop: { title: 'Station', fields: () => [
     { k: 'name', l: 'Ort', type: 'text', req: 1, full: 1, ph: 'z. B. Ubud' },
-    { k: 'nights', l: 'Nächte', type: 'number', def: 2 }, { k: 'region', l: 'Region / Insel', type: 'text', ph: 'z. B. Bali' },
+    { k: 'nights', l: 'Nächte', type: 'number', def: 2 },
+    { k: 'nightsB', l: 'Nächte in der Route Segeltörn', type: 'number', show: (r) => route() === 'B' && !r.var }, { k: 'region', l: 'Region / Insel', type: 'text', ph: 'z. B. Bali' },
     { k: 'maps', l: 'Adresse oder Karten-Link', type: 'text', full: 1 },
     { k: 'guide', l: 'Reiseführer-Link (optional)', type: 'text', full: 1 },
     { k: 'geo', l: 'Koordinaten für die Karte (Breite, Länge)', type: 'text', full: 1, ph: 'z. B. -8.507, 115.263 (in Google Maps lange drücken)' },
@@ -487,14 +498,23 @@ $('#sheetBody').addEventListener('change', (e) => {
 let SCHED = null; // Zwischenspeicher, wird bei jeder Änderung verworfen
 function stopsSched() {
   if (SCHED) return SCHED;
+  SCHED = schedFor(route());
+  return SCHED;
+}
+// Nächte einer Station in einer Route: gemeinsame Stationen können für B eigene Nächte haben (nightsB)
+function nOf(s, v) {
+  const b = (v || route()) === 'B' && !s.var && s.nightsB !== undefined && s.nightsB !== null && s.nightsB !== '';
+  return Math.max(0, Number(b ? s.nightsB : s.nights) || 0);
+}
+const nKey = (s) => (route() === 'B' && !s.var ? 'nightsB' : 'nights');
+function schedFor(v) {
   let cur = trip().start || null;
-  SCHED = all('stop').sort(byOrd).map((s) => {
-    const n = Math.max(0, Number(s.nights) || 0);
+  return Object.values(S.recs).filter((r) => r.t === 'stop' && !r.del && inVar(r, v)).sort(byOrd).map((s) => {
+    const n = nOf(s, v);
     const o = Object.assign({}, s, { n, arr: cur, dep: cur ? addDays(cur, n) : null });
     if (cur) cur = o.dep;
     return o;
   });
-  return SCHED;
 }
 // Weg von der vorigen aktiven Station hierher (aus der Wege-Bibliothek)
 function legTo(sched, i) {
@@ -543,6 +563,7 @@ function syncAuto() {
     if (!nd) continue;
     const diff = {};
     for (const k of Object.keys(nd)) if ((b[k] || '') !== nd[k]) diff[k] = nd[k];
+    if (b.perN && b.auto === 'stay') { const st = sched.find((x) => x.id === b.stop); if (st && Number(b.price) !== b.perN * st.n) diff.price = b.perN * st.n; }
     if (Object.keys(diff).length) patch(b.id, diff);
   }
 }
@@ -719,7 +740,7 @@ function vHeute() {
 /* ---------- Ansicht: Route ---------- */
 function vRoute() {
   const m = S.routeMode || 'stops';
-  const seg = `<div class="seg" style="margin-top:12px">${[['stops', 'Stationen'], ['days', 'Tagesplan'], ['wx', 'Wetter']].map(([k, l]) => `<button data-act="routeMode" data-m="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>`;
+  const seg = (SEEDD().variants ? `<div style="margin-top:12px">${variantBar()}</div>` : '') + `<div class="seg" style="margin-top:12px">${[['stops', 'Stationen'], ['days', 'Tagesplan'], ['wx', 'Wetter']].map(([k, l]) => `<button data-act="routeMode" data-m="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>`;
   return seg + (m === 'days' ? vTage() : m === 'wx' ? vWetter() : mapCard() + vStations());
 }
 function vStations() {
@@ -737,7 +758,8 @@ function vStations() {
     const off = !s.n;
     const bs = off ? [] : books.filter((b) => b.stop === s.id || (s.arr && isDate(b.start) && b.start.slice(0, 10) >= s.arr && b.start.slice(0, 10) < s.dep && !b.stop));
     const now = s.arr && s.arr <= d && d < s.dep;
-    const wishes = ideas.filter((x) => x.stop === s.id && !x.sday && !x.done);
+    const ids = [s.id, ...(s.alias || [])];
+    const wishes = ideas.filter((x) => ids.includes(x.stop) && !x.sday && !x.done);
     const hasStay = s.arr && s.n && !s.fly ? (() => { for (let k = 0; k < s.n; k++) if (!staysOn(addDays(s.arr, k)).length) return false; return true; })() : true;
     const todo = bs.filter(isTodo).length;
     const lg = legs[i];
@@ -763,7 +785,8 @@ function showStop(id) {
   if (!s) return;
   const lg = legTo(sched, i);
   const bs = all('book').filter((b) => active(b) && b.stop === s.id).sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
-  const ideas = all('idea').filter((x) => x.stop === s.id);
+  const ids = [s.id, ...(s.alias || [])];
+  const ideas = all('idea').filter((x) => ids.includes(x.stop));
   const days = [];
   for (let k = 1; k <= s.n; k++) { const d = addDays(s.arr || '', k - 1); const xs = s.arr ? ideas.filter((x) => ideaDay(x) === d) : []; days.push([k, d, xs]); }
   const wishes = ideas.filter((x) => !x.sday && !x.day).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || ((b.like0 ? 1 : 0) + (b.like1 ? 1 : 0)) - ((a.like0 ? 1 : 0) + (a.like1 ? 1 : 0)));
@@ -902,8 +925,11 @@ function vKasse() {
   return h;
 }
 
+const planKey = (v) => ((v || route()) === 'B' ? 'bplanB' : 'bplan');
+const planOf = (v) => trip()[planKey(v)] || trip().bplan || {};
+const planTotal = (v) => Object.values(planOf(v)).reduce((a, x) => a + (Number(x) || 0), 0);
 function budgetCard() {
-  const t = trip(), bp = t.bplan || {};
+  const t = trip(), bp = planOf();
   if (!Object.keys(bp).length) return `<div class="card"><header><h3>Budget nach Kategorie</h3><button class="btn sm" data-act="bplan">Planen</button></header><p class="hint">Plant pro Kategorie, dann seht ihr hier Plan gegen Ist.</p></div>`;
   const ist = {}, est = {};
   for (const c of BCATS) { ist[c] = 0; est[c] = 0; }
@@ -920,13 +946,14 @@ function budgetCard() {
     return `<div style="margin-top:10px"><div class="row"><span class="grow">${esc(c)}</span><span class="num ${over ? 'bad' : ''}">${eur(ist[c])}<span class="muted"> / ${eur(p)}</span></span></div>${progress(ist[c], p || ist[c] || 1, ist[c] > p && p > 0)}${est[c] ? `<div class="mini">+ ${eur(est[c])} geschätzt für noch nicht Gebuchtes${over ? ' · <b style="color:var(--bad)">über Plan</b>' : ''}</div>` : ''}</div>`;
   }).join('');
   return `<div class="card"><header><h3>Budget nach Kategorie</h3><button class="btn sm" data-act="bplan">Ändern</button></header>
+    <div class="mini">Route: ${esc(VARS[route()])}</div>
     <div class="hint">Ist = Gebuchtes + Ausgaben. Plan ${eur(sumP)} + Puffer ${eur(buf)} = ${eur(sumP + buf)}.</div>${rows}
     <div class="row" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"><b class="grow">Gesamt</b><b class="num">${eur(sumI)} / ${eur(sumP + buf)}</b></div>
     <div class="mini">Mit Schätzungen: ${eur(sumI + sumE)}, ${sumI + sumE <= sumP + buf ? 'Rest ' + eur(sumP + buf - sumI - sumE) : '<b style="color:var(--bad)">' + eur(sumI + sumE - sumP - buf) + ' über Budget</b>'}</div></div>`;
 }
 function bplanForm() {
-  const bp = trip().bplan || {};
-  openSheet(`<h2>Budget planen</h2><p class="hint">Beträge in Euro für beide zusammen. Die Summe wird das Gesamtbudget.</p>
+  const bp = planOf();
+  openSheet(`<h2>Budget planen · ${esc(VARS[route()])}</h2><p class="hint">Beträge in Euro für beide zusammen. Die Summe wird das Gesamtbudget.</p>
     <form class="form" id="bpForm">${[...BCATS, 'Puffer'].map((c, k) => `<label class="f">${esc(c)}<input type="number" inputmode="decimal" id="bp_${k}" value="${esc(bp[c] ?? '')}"></label>`).join('')}</form>
     <div class="btns"><button class="btn pri" data-act="saveBplan">Speichern</button><button class="btn" data-act="closeSheet">Abbrechen</button></div>`);
 }
@@ -961,8 +988,11 @@ function vIdeen() {
   if (mode === 'wish') {
     h += '<p class="mini" style="margin:8px 4px 0">♡ antippen, was euch reizt. Ideen mit Herzen von beiden stehen oben. Zum Einplanen die Idee öffnen und einen Tag wählen.</p>';
     const groups = [...sched.map((s) => [s.id, s.name + (s.n ? (s.arr ? ' · ' + fd(s.arr) : '') : ' · optional')]), ['', 'Ohne Station']];
+    const gOf = {};
+    for (const st of sched) gOf[st.id] = st.id;
+    for (const st of sched) for (const a of st.alias || []) if (!gOf[a]) gOf[a] = st.id;
     for (const [sid, label] of groups) {
-      const xs = wish.filter((x) => (x.stop || '') === sid || (sid === '' && x.stop && !get(x.stop))).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || likes(b) - likes(a) || (Number(b.prio) || 0) - (Number(a.prio) || 0) || a.name.localeCompare(b.name));
+      const xs = wish.filter((x) => (gOf[x.stop] || '') === sid).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || likes(b) - likes(a) || (Number(b.prio) || 0) - (Number(a.prio) || 0) || a.name.localeCompare(b.name));
       if (!xs.length) continue;
       h += `<div class="day">${esc(label)}</div><div class="card" style="margin-top:6px"><ul class="list">${xs.map((x) => row(x, false)).join('')}</ul></div>`;
     }
@@ -1235,7 +1265,9 @@ const ACT = {
   closeAtt: (d) => reopenParent(d.of),
   shareAtt: (d) => shareAtt(d.id),
   delAtt: (d) => { if (!confirmTwice('att' + d.id)) return; const a = get(d.id); remove(d.id); IDB.del(d.id).catch(() => {}); toast('Anhang gelöscht'); if (a) reopenParent(a.of); },
-  nights: (d) => { const s = get(d.id); if (!s) return; patch(d.id, { nights: Math.max(0, (Number(s.nights) || 0) + Number(d.d)) }); SCHED = null; syncAuto(); if (d.keep) showStop(d.id); },
+  nights: (d) => { const s = get(d.id); if (!s) return; patch(d.id, { [nKey(s)]: Math.max(0, nOf(s) + Number(d.d)) }); SCHED = null; syncAuto(); if (d.keep) showStop(d.id); },
+  setRoute: (d) => setRoute(d.v),
+  varCompare: () => varCompare(),
   showStop: (d) => showStop(d.id),
   mapView: (d) => { S.mapView = d.m; render(); },
   mapZoom: () => {
@@ -1259,7 +1291,7 @@ const ACT = {
     const bp = {};
     [...BCATS, 'Puffer'].forEach((c, k) => { const v = $('#bp_' + k).value; if (v !== '') bp[c] = Number(String(v).replace(',', '.')) || 0; });
     const total = Object.values(bp).reduce((a, v) => a + v, 0);
-    put(Object.assign({}, get('trip') || { id: 'trip', t: 'trip' }, { bplan: bp, budget: Math.round(total) }));
+    put(Object.assign({}, get('trip') || { id: 'trip', t: 'trip' }, { [planKey()]: bp, budget: Math.round(total) }));
     closeSheet(); toast('Budget gespeichert');
   },
   seed: () => { const n = loadSeed(); toast(n ? n + ' Einträge aus dem Planer ergänzt' : 'Alles aus dem Planer ist schon da'); },
@@ -1382,7 +1414,7 @@ function climBox(s) {
 function factsBox(s) {
   const P = placeOf(s);
   if (!P.facts && !P.food) return '';
-  return `<h3 style="margin-top:14px">Wissenswertes</h3>${P.facts ? `<ul class="facts">${P.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${P.food ? `<p style="margin:8px 0 0">🍽 <b>Probieren:</b> ${esc(P.food)}</p>` : ''}<p class="mini" style="margin:6px 0 0">Quellen: ${esc((SEEDD().sources || {}).facts || '')}</p>`;
+  return `<h3 style="margin-top:14px">Wissenswertes</h3>${P.facts ? `<ul class="facts">${P.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${P.food ? `<p style="margin:8px 0 0">🍽 <b>Probieren:</b> ${esc(P.food)}</p>` : ''}<p class="mini" style="margin:6px 0 0">Quellen: ${esc(P.src || (SEEDD().sources || {}).facts || '')}</p>`;
 }
 
 // Wettervorhersage (Open-Meteo, kostenlos, ohne Konto). Wird bei Internet geladen und offline zwischengespeichert.
@@ -1461,8 +1493,14 @@ function mapSvg(view, big) {
     const a = seq[i - 1].xy, b = seq[i].xy, mode = (seq[i].leg && seq[i].leg.mode) || '';
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 2) continue;
     const cls = seq[i].past ? 'seg-past' : 'seg-fut';
-    const fly = /✈/.test(mode) && !/⛴|🛥|Boot/.test(mode.split('✈')[0] || '') ? true : /✈/.test(mode);
-    const boat = /⛴|🛥|Boot/.test(mode) && !fly;
+    const fly = /✈/.test(mode);
+    const boat = /⛴|🛥|⛵|Boot/.test(mode) && !fly;
+    const way = ((D.legPaths || {})[(seq[i - 1].st.id || '') + '>' + (seq[i].st.id || '')]) || null;
+    if (way) {
+      const pts = [a, ...way.map(P), b];
+      lines += `<path class="${cls}" ${boat ? 'stroke-dasharray="2 7"' : ''} stroke-linejoin="round" d="M${pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L')}"/>`;
+      continue;
+    }
     if (fly) {
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], k = 0.18;
       lines += `<path class="${cls}" stroke-dasharray="10 8" d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx - dy * k).toFixed(1)},${(my + dx * k).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}"/>`;
@@ -1490,7 +1528,7 @@ function mapSvg(view, big) {
     else if (fly && view !== 'welt') dots += `<text class="${past || now ? 'num' : 'numf'}" x="${x.toFixed(1)}" y="${(y + 0.5).toFixed(1)}" style="font-size:${r}px">✈</text>`;
     const showName = view === 'bali' ? !fly : view === 'welt' ? home || g.some((q) => q.st.id === 'st-anreise') : x > 300 && !fly;
     if (showName) {
-      const label = home ? g[0].st.name : view === 'welt' ? 'Bali' : g.map((q) => q.st.name).filter((v, i, arr) => arr.indexOf(v) === i)[0].replace(/ \(nach Tour\)/, '');
+      const label = home ? g[0].st.name : view === 'welt' ? 'Bali' : g.map((q) => q.st.name).filter((v, i, arr) => arr.indexOf(v) === i)[0].replace(/ \(nach Tour\)/, '').replace(/^⛵ (\S+).*/, '⛵ $1');
       const right = x < V.w - 160;
       names += `<text class="nm" x="${(x + (right ? r + 6 : -r - 6)).toFixed(1)}" y="${(y - r - 4).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}" style="font-size:${fs}px">${esc(label)}</text>`;
     }
@@ -1528,19 +1566,69 @@ function vWetter() {
   return h + `<p class="mini" style="margin:8px 4px">Klimawerte: ${esc((SEEDD().sources || {}).clim || '')}.</p>`;
 }
 
+/* ---------- Routenvarianten: umschalten und vergleichen ---------- */
+function setRoute(v) {
+  if (v !== 'A' && v !== 'B') return;
+  const t = get('trip') || { id: 'trip', t: 'trip' };
+  const total = planTotal(v);
+  put(Object.assign({}, t, { route: v }, total ? { budget: Math.round(total) } : {}));
+  SCHED = null;
+  syncAuto();
+  closeSheet();
+  toast('Route: ' + VARS[v]);
+  render();
+}
+function varStats(v) {
+  const sched = schedFor(v), t = trip();
+  const act = sched.filter((s) => s.n && !s.fly);
+  const hrs = sched.reduce((a, s, i) => { const l = s.n ? legTo(sched, i) : null; return a + (l ? l.h : 0); }, 0);
+  const nOfStop = {};
+  for (const s of sched) nOfStop[s.id] = s.n;
+  const days = { hl: new Set(), chill: new Set(), travel: new Set() };
+  for (const x of Object.values(S.recs)) if (x.t === 'idea' && !x.del && inVar(x, v) && x.sday && x.dtype && Number(x.sday) <= (nOfStop[x.stop] || 0)) days[x.dtype].add(x.stop + ':' + x.sday);
+  const books = Object.values(S.recs).filter((b) => b.t === 'book' && !b.del && inVar(b, v) && b.status !== 'cancelled');
+  const cost = books.reduce((a, b) => { if (!b.price) return a; let p = Number(b.price); if (b.perN && b.auto === 'stay' && b.status === 'idea') p = b.perN * (nOfStop[b.stop] || 0); return a + toEur(p, b.cur, t.rate); }, 0);
+  return { nights: sched.reduce((a, s) => a + s.n, 0), stations: act.length, names: act.map((s) => s.name.replace(/^⛵ /, '')), hrs, hl: days.hl.size, chill: days.chill.size, books: books.length, cost, plan: planTotal(v) };
+}
+function variantBar() {
+  const v = route();
+  return `<div class="card" style="padding:10px 12px"><div class="row" style="gap:8px"><b class="grow">Route</b><button class="btn sm" data-act="varCompare">Vergleichen</button></div>
+    <div class="seg sm" style="margin-top:8px">${['A', 'B'].map((k) => `<button data-act="setRoute" data-v="${k}" aria-pressed="${v === k}">${esc(VARS[k])}</button>`).join('')}</div></div>`;
+}
+function varCompare() {
+  const A = varStats('A'), B = varStats('B'), D = SEEDD().variants || {}, v = route();
+  const row = (l, a, b, better) => `<tr><th>${l}</th><td class="${better === 'A' ? 'win' : ''}">${a}</td><td class="${better === 'B' ? 'win' : ''}">${b}</td></tr>`;
+  const lo = (x, y) => (x < y ? 'A' : y < x ? 'B' : '');
+  const hi = (x, y) => (x > y ? 'A' : y > x ? 'B' : '');
+  openSheet(`<h2>Routen vergleichen</h2><p class="hint">Gleicher Zeitraum, gleiche Anreise und Heimreise. Kosten sind Schätzungen aus dem Planer.</p>
+    <table class="cmp"><thead><tr><th></th><th>${esc(VARS.A)}${v === 'A' ? ' ✓' : ''}</th><th>${esc(VARS.B)}${v === 'B' ? ' ✓' : ''}</th></tr></thead><tbody>
+    ${row('Nächte', A.nights, B.nights, '')}
+    ${row('Stationen', A.stations, B.stations, '')}
+    ${row('Unterwegs vor Ort', 'ca. ' + nf(A.hrs, A.hrs % 1 ? 1 : 0) + ' Std.', 'ca. ' + nf(B.hrs, B.hrs % 1 ? 1 : 0) + ' Std.', lo(A.hrs, B.hrs))}
+    ${row('Highlight-Tage', A.hl, B.hl, hi(A.hl, B.hl))}
+    ${row('Chill-Tage', A.chill, B.chill, hi(A.chill, B.chill))}
+    ${row('Buchungen (Schätzung)', eur(A.cost), eur(B.cost), lo(A.cost, B.cost))}
+    ${row('Budget gesamt', eur(A.plan), eur(B.plan), lo(A.plan, B.plan))}
+    </tbody></table>
+    ${['A', 'B'].map((k) => `<h3 style="margin-top:14px">${esc(VARS[k])}</h3><p class="mini" style="margin:2px 0 4px">${esc((k === 'A' ? A : B).names.join(' → '))}</p><ul class="facts">${((D[k] || {}).diff || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
+    <p class="mini">Gemeinsame Einträge (Sidemen, Amed, Gili, Uluwatu, Listen, Kasse, Tagebuch) bleiben beim Umschalten erhalten. Was nur zu einer Route gehört, wird ausgeblendet, nicht gelöscht.</p>
+    <div class="btns">${['A', 'B'].filter((k) => k !== v).map((k) => `<button class="btn pri" data-act="setRoute" data-v="${k}">${esc(VARS[k])} verwenden</button>`).join('')}<button class="btn" data-act="closeSheet">Schließen</button></div>`);
+}
+
 /* ---------- Startdaten aus dem Planer (src/seed.js) ---------- */
 function seedRecs() {
   const D = window.RP_SEED;
   if (!D) return [];
   const out = [];
   D.stops.forEach((s, i) => out.push(Object.assign({ t: 'stop', ord: i + 1 }, s)));
-  D.plan.forEach(([stop, sday, dtype, name]) => out.push({ id: 'pl-' + stop.slice(3) + '-' + sday, t: 'idea', name, stop, sday, dtype, cat: { hl: 'Highlight', chill: 'Entspannung', travel: 'Reisetag' }[dtype], prio: dtype === 'hl' ? '3' : '2', done: 0 }));
-  D.wish.forEach(([name, stop, cat, hrs, q, tip], i) => out.push({ id: 'wi-' + i, t: 'idea', name, stop, cat, prio: '2', maps: q, note: [tip, hrs ? 'Dauer ca. ' + nf(hrs, hrs % 1 ? 1 : 0) + ' Std.' : ''].filter(Boolean).join('\n'), done: 0 }));
+  const vv = (v) => (v ? { var: v } : {});
+  D.plan.forEach(([stop, sday, dtype, name, v, suf]) => out.push(Object.assign({ id: 'pl-' + stop.slice(3) + '-' + sday + (suf || ''), t: 'idea', name, stop, sday, dtype, cat: { hl: 'Highlight', chill: 'Entspannung', travel: 'Reisetag' }[dtype], prio: dtype === 'hl' ? '3' : '2', done: 0 }, vv(v))));
+  D.wish.forEach(([name, stop, cat, hrs, q, tip, v], i) => out.push(Object.assign({ id: 'wi-' + i, t: 'idea', name, stop, cat, prio: '2', maps: q, note: [tip, hrs ? 'Dauer ca. ' + nf(hrs, hrs % 1 ? 1 : 0) + ' Std.' : ''].filter(Boolean).join('\n'), done: 0 }, vv(v))));
   [['li-vor', 'Vor der Reise'], ['li-pack', 'Packliste'], ['li-docs', 'Dokumente aufs Handy'], ['li-road', 'Unterwegs']].forEach(([id, name], i) => out.push({ id, t: 'list', name, ord: i + 1 }));
-  D.before.forEach(([text, cat, days, note], i) => out.push({ id: 'it-vor-' + i, t: 'item', list: 'li-vor', text, cat, rdue: days, note, who: 'both', done: 0 }));
+  D.before.forEach(([text, cat, days, note, v], i) => out.push(Object.assign({ id: 'it-vor-' + i, t: 'item', list: 'li-vor', text, cat, rdue: days, note, who: 'both', done: 0 }, vv(v))));
   D.pack.forEach(([text, cat, qty, bag, shared, tip], i) => out.push({ id: 'it-pack-' + i, t: 'item', list: 'li-pack', text, cat, who: 'both', done: 0, note: [qty > 1 ? qty + ' Stück' : '', bag === 'H' ? 'Handgepäck' : 'Koffer', shared ? 'gemeinsam' : 'je Person', tip].filter(Boolean).join(' · ') }));
   D.docs.forEach((text, i) => out.push({ id: 'it-docs-' + i, t: 'item', list: 'li-docs', text, cat: 'Dokumente', who: 'both', done: 0, note: 'Als Anhang in der App (bei der Buchung oder unter Infos), zusätzlich ausgedruckt' }));
-  D.road.forEach(([text, cat, days, note], i) => out.push(Object.assign({ id: 'it-road-' + i, t: 'item', list: 'li-road', text, cat, who: 'both', done: 0, note }, days != null ? { rdueEnd: days } : {})));
+  D.road.forEach(([text, cat, days, note, v], i) => out.push(Object.assign({ id: 'it-road-' + i, t: 'item', list: 'li-road', text, cat, who: 'both', done: 0, note }, days != null ? { rdueEnd: days } : {}, vv(v))));
   D.infos.forEach((x, i) => out.push(Object.assign({ t: 'info', ord: i + 1 }, x)));
   D.books.forEach((b) => out.push(Object.assign({ t: 'book', status: 'idea' }, b)));
   return out;
@@ -1551,9 +1639,11 @@ function loadSeed() {
   const D = window.RP_SEED;
   if (!D) return 0;
   const V = D.v || 1;
-  const t = get('trip') || { id: 'trip', t: 'trip' }, diff = {};
-  for (const [k, v] of Object.entries(D.trip)) if (t[k] === undefined || t[k] === '') diff[k] = v;
-  if (Object.keys(diff).length) put(Object.assign({}, t, diff));
+  // Reisedaten mit dem Zeitstempel der Version anlegen, nicht mit „jetzt“: sonst überschreibt ein später
+  // eingerichtetes Handy beim Abgleich die Route, das Budget und die Daten, die das andere schon geändert hat
+  const t = get('trip') ? S.recs.trip : (S.recs.trip = { id: 'trip', t: 'trip', u: V, by: 'seed', fu: {} });
+  t.fu = t.fu || {};
+  for (const [k, v] of Object.entries(D.trip)) if ((t[k] === undefined || t[k] === '') && (t.fu[k] || 0) < V) { t[k] = v; t.fu[k] = V; }
   let n = 0;
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ins = (r) => {

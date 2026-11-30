@@ -79,11 +79,11 @@ jobs:
       - name: APK in den Branch "apk" legen
         run: |
           mkdir -p /tmp/apk
-          cp reiseplaner.apk "/tmp/apk/reiseplaner-0.3.${GITHUB_RUN_NUMBER}.apk"
+          cp reiseplaner.apk "/tmp/apk/reiseplaner-0.4.${GITHUB_RUN_NUMBER}.apk"
           cp emulator-start.png logcat.txt /tmp/apk/ 2>/dev/null || true
-          printf "version=0.3.%s\ncommit=%s\n" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > /tmp/apk/BUILD.txt
+          printf "version=0.4.%s\ncommit=%s\n" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > /tmp/apk/BUILD.txt
           cd /tmp/apk
           git init -q -b apk
           git add -A
-          git -c user.name="github-actions" -c user.email="actions@github.com" commit -q -m "APK 0.3.${GITHUB_RUN_NUMBER} aus ${GITHUB_SHA::7}"
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -q -m "APK 0.4.${GITHUB_RUN_NUMBER} aus ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk

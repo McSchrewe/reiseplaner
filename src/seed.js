@@ -4,7 +4,10 @@
 window.RP_SEED = (() => {
   const wv = (q) => 'https://de.wikivoyage.org/w/index.php?search=' + encodeURIComponent(q);
   const trip = { name: 'Bali · Gilis · Komodo', start: '2027-09-04', end: '2027-09-24', rate: 20000, budget: 7275, tz: 'Asia/Makassar',
-    bplan: { 'Flüge': 2520, 'Einreise': 65, 'Unterkunft': 1170, 'Touren': 1020, 'Transport': 349, 'Essen & Trinken': 960, 'Aktivitäten': 300, 'Sonstiges': 230, 'Puffer': 661 } };
+    bplan: { 'Flüge': 2520, 'Einreise': 65, 'Unterkunft': 1170, 'Touren': 1020, 'Transport': 349, 'Essen & Trinken': 960, 'Aktivitäten': 300, 'Sonstiges': 230, 'Puffer': 661 },
+    // Route B (Segeltörn): ein Inlandsflug weniger, Törn statt Komodo-Tour, 3 Tage Essen an Bord, Nusa-Penida-Tour, Puffer 10 %
+    route: 'A',
+    bplanB: { 'Flüge': 2360, 'Einreise': 65, 'Unterkunft': 1085, 'Touren': 750, 'Transport': 349, 'Essen & Trinken': 820, 'Aktivitäten': 440, 'Sonstiges': 230, 'Puffer': 610 } };
 
   // Stationen in Reihenfolge. key = Name in der Wege-Bibliothek.
   const stops = [
@@ -12,12 +15,13 @@ window.RP_SEED = (() => {
     { id: 'st-ubud', name: 'Ubud', nights: 0, region: 'Zentralbali', maps: 'Ubud, Bali', guide: wv('Ubud'), note: 'Optional (0 Nächte = nicht im Plan). Kulturzentrum Balis: Tempel, Tanz und Kunsthandwerk, lebendig, aber trubelig.\nTop: Reisterrassen Tegallalang, Tirta Empul, Legong-Tanz.\nUnterkunft Mittelklasse ca. 70 € pro Nacht.' },
     { id: 'st-sidemen', name: 'Sidemen', nights: 4, region: 'Ostbali', maps: 'Sidemen, Bali', guide: wv('Sidemen'), note: 'Reisterrassen unter dem Vulkan Agung, ruhig und ursprünglich.\nTop: Reisfeld-Spaziergang, Muttertempel Besakih, Wasserpalast Tirta Gangga, Tagesausflug nach Ubud.\nAbends kann es kühl werden.' },
     { id: 'st-amed', name: 'Amed', nights: 3, region: 'Nordostbali', maps: 'Amed, Bali', guide: wv('Amed'), note: 'Entspanntes Fischerdorf mit schwarzem Sand, Schnorcheln direkt vom Strand.\nTop: Wrack USAT Liberty in Tulamben, Sonnenaufgang, Hausriffe.' },
-    { id: 'st-gili', name: 'Gili Air / Meno', key: 'Gili Air/Meno', nights: 4, region: 'Lombok', maps: 'Gili Air, Lombok', guide: wv('Gili-Inseln'), note: 'Autofreie Inseln, türkises Wasser, Schildkröten.\nTop: Schnorcheln, Inselrunde mit dem Fahrrad, Sonnenuntergang auf der Westseite. Gili Meno ist die ruhigste der drei Inseln.' },
-    { id: 'st-lbj1', name: 'Labuan Bajo', nights: 1, region: 'Flores', maps: 'Labuan Bajo, Flores', guide: wv('Labuan Bajo'), note: 'Hafenstadt und Tor zum Komodo-Nationalpark. Ankunft, Abend am Hafen.\nTop: Sonnenuntergang am Hafen, Höhle Batu Cermin.' },
-    { id: 'st-komodo', name: 'Komodo-Bootstour', key: 'Komodo-Boot', nights: 2, region: 'Komodo-Nationalpark', maps: 'Komodo National Park', guide: wv('Komodo-Nationalpark'), note: 'UNESCO-Welterbe: Warane, Mantas und ein rosa Strand. Übernachtung an Bord (im Tourpreis).\nTop: Padar zum Sonnenaufgang, Pink Beach, Komodowarane mit Ranger, Manta Point.\nGeschlossene Schuhe, Stirnlampe und Mittel gegen Reiseübelkeit mitnehmen.' },
+    { id: 'st-gili', name: 'Gili Air / Meno', key: 'Gili Air/Meno', nights: 4, nightsB: 3, region: 'Lombok', maps: 'Gili Air, Lombok', guide: wv('Gili-Inseln'), note: 'Autofreie Inseln, türkises Wasser, Schildkröten.\nTop: Schnorcheln, Inselrunde mit dem Fahrrad, Sonnenuntergang auf der Westseite. Gili Meno ist die ruhigste der drei Inseln.' },
+    { id: 'st-lbj1', name: 'Labuan Bajo', var: 'A', nights: 1, region: 'Flores', maps: 'Labuan Bajo, Flores', guide: wv('Labuan Bajo'), note: 'Hafenstadt und Tor zum Komodo-Nationalpark. Ankunft, Abend am Hafen.\nTop: Sonnenuntergang am Hafen, Höhle Batu Cermin.' },
+    { id: 'st-komodo', name: 'Komodo-Bootstour', key: 'Komodo-Boot', var: 'A', nights: 2, region: 'Komodo-Nationalpark', maps: 'Komodo National Park', guide: wv('Komodo-Nationalpark'), note: 'UNESCO-Welterbe: Warane, Mantas und ein rosa Strand. Übernachtung an Bord (im Tourpreis).\nTop: Padar zum Sonnenaufgang, Pink Beach, Komodowarane mit Ranger, Manta Point.\nGeschlossene Schuhe, Stirnlampe und Mittel gegen Reiseübelkeit mitnehmen.' },
     { id: 'st-lbj2', name: 'Labuan Bajo (nach Tour)', nights: 1, region: 'Flores', maps: 'Labuan Bajo, Flores', guide: wv('Labuan Bajo'), note: 'Erholen nach der Tour, Hafenpromenade.' },
-    { id: 'st-lembongan', name: 'Nusa Lembongan', nights: 0, region: 'vor Bali', maps: 'Nusa Lembongan, Bali', guide: wv('Nusa Lembongan'), note: 'Optional (0 Nächte = nicht im Plan). Kleine Insel mit Mangroven und klarem Wasser, 30 min Fast Boat ab Sanur.\nTop: Mantas, Devil\'s Tear, Mangroven-Kajak.\nUnterkunft Mittelklasse ca. 75 € pro Nacht.' },
-    { id: 'st-uluwatu', name: 'Uluwatu', nights: 3, region: 'Südbali', maps: 'Uluwatu, Bali', guide: wv('Uluwatu'), note: 'Klippen, Surfstrände und der Kecak-Feuertanz.\nTop: Uluwatu-Tempel, Melasti und Bingin Beach, Seafood in Jimbaran, optional Bali Wake Park.' },
+    { id: 'st-lembongan', name: 'Nusa Lembongan', nights: 0, nightsB: 2, region: 'vor Bali', maps: 'Nusa Lembongan, Bali', guide: wv('Nusa Lembongan'), note: 'In der Segeltörn-Route mit 2 Nächten dabei, im Original optional. Kleine Insel mit Mangroven und klarem Wasser, 30 min Fast Boat ab Sanur.\nTop: Tagestour nach Nusa Penida (Mantas, Kelingking Beach), Devil\'s Tear, Mangroven-Kajak.\nUnterkunft Mittelklasse ca. 75 € pro Nacht.' },
+    { id: 'st-uluwatu', name: 'Uluwatu', nights: 3, nightsB: 2, region: 'Südbali', maps: 'Uluwatu, Bali', guide: wv('Uluwatu'), note: 'Klippen, Surfstrände und der Kecak-Feuertanz.\nTop: Uluwatu-Tempel, Melasti und Bingin Beach, Seafood in Jimbaran, optional Bali Wake Park.' },
+    { id: 'st-segel', name: '⛵ Segeltörn Lombok → Komodo', key: 'Segeltörn', var: 'B', ord: 5.5, nights: 3, region: 'Lombok · Sumbawa · Komodo', maps: 'Satonda Island', alias: ['st-komodo', 'st-lbj1'], note: '4 Tage, 3 Nächte an Bord eines Phinisi-Segelboots, endet in Labuan Bajo. Ersetzt den Fahrtag Gili → Labuan Bajo und die Komodo-Tour.\nTop: Walhaie in der Saleh-Bucht, Kratersee auf Satonda oder Wasserfall auf Moyo, Komodowarane, Pink Beach, Padar.\nQualität schwankt stark: eigene Kabine wählen, aktuelle Bewertungen lesen. Abfahrtstage je Anbieter (z. B. Mi und Sa).' },
     { id: 'st-heim', name: '✈ Heimflug', key: 'Flughafen Denpasar', fly: 1, nights: 1, region: 'Denpasar → Düsseldorf', note: 'Abends Rückflug, Ankunft in Düsseldorf am nächsten Tag.' },
   ];
 
@@ -32,6 +36,8 @@ window.RP_SEED = (() => {
     'Sidemen → Gili Air/Meno': ['🚐 Fahrer + ⛴ Fast Boat', 3.5, 'Über Padang Bai'],
     'Amed → Gili Air/Meno': ['⛴ Fast Boat', 1.5, 'Nur wenige Boote pro Tag, Abfahrt beim Buchen prüfen'],
     'Amed → Labuan Bajo': ['🚐 Fahrer + ✈ Flug', 5, 'Ca. 2,5 h zum Flughafen, Flug ca. 1 h 15 min'],
+    'Gili Air/Meno → Segeltörn': ['⛵ Abholung + Segelboot', 2, 'Abholung meist inklusive, je nach Anbieter ab Gili, Senggigi oder Ostlombok'],
+    'Segeltörn → Labuan Bajo (nach Tour)': ['⛵ Segelboot', 0, 'Ankunft meist am Nachmittag von Tag 4'],
     'Gili Air/Meno → Labuan Bajo': ['⛴ Boot + 🚐 + ✈ Flug', 6, 'Boot nach Padang Bai, Fahrer zum Flughafen, Flug ca. 1 h 15 min. Puffer einplanen, späten Flug wählen.'],
     'Gili Air/Meno → Nusa Lembongan': ['⛴ Fast Boat', 2.5, 'Direkte Boote je nach Saison'],
     'Gili Air/Meno → Uluwatu': ['⛴ Fast Boat + 🚐 Fahrer', 3.5, 'Boot nach Padang Bai oder Sanur, dann Fahrer'],
@@ -48,7 +54,7 @@ window.RP_SEED = (() => {
 
   // Platzhalter-Buchungen (Status „Idee“ = noch zu buchen). auto: Datum folgt der Route, bis ihr den Status ändert.
   const S = 'Schätzung aus dem Planer (Mittelklasse). ';
-  const hotel = (st, name, perN, n) => ({ id: 'bk-hotel-' + st.slice(3), kind: 'hotel', title: 'Unterkunft ' + name, stop: st, auto: 'stay', ain: '14:00', aout: '11:00', price: perN * n, cur: 'EUR', bcat: 'Unterkunft', note: S + perN + ' € pro Nacht. Auf kostenlose Stornierung achten.' });
+  const hotel = (st, name, perN, n, v) => Object.assign({ id: 'bk-hotel-' + st.slice(3), kind: 'hotel', title: 'Unterkunft ' + name, stop: st, auto: 'stay', ain: '14:00', aout: '11:00', perN, price: perN * n, cur: 'EUR', bcat: 'Unterkunft', note: S + perN + ' € pro Nacht, der Preis folgt den Nächten. Auf kostenlose Stornierung achten.' }, v ? { var: v } : {});
   const books = [
     { id: 'bk-hinflug', kind: 'flight', title: 'Hinflug Düsseldorf → Denpasar', auto: 'tripStart', overnight: 1, price: 2200, cur: 'EUR', bcat: 'Flüge', note: S + '1.100 € p. P. hin und zurück. Richtwert September: ab 996 € p. P. (check24, Nov. 2026). Preisalarm setzen.' },
     { id: 'bk-transfer-sidemen', kind: 'transfer', title: 'Fahrer Flughafen → Sidemen', stop: 'st-sidemen', auto: 'arr', bcat: 'Transport', note: 'Ca. 2 Std. Fahrer vorab buchen, Ankunft oft im Feierabendverkehr.' },
@@ -57,16 +63,22 @@ window.RP_SEED = (() => {
     hotel('st-amed', 'Amed', 60, 3),
     { id: 'bk-boot-gili', kind: 'boat', title: 'Fast Boat Amed → Gili Air', stop: 'st-gili', auto: 'arr', atime: '09:30', bcat: 'Transport', note: 'Ab Amed fahren nur wenige Boote pro Tag. Abfahrtszeit beim Buchen prüfen (geplant: 9:30 Uhr), Fahrt ca. 1,5 Std.' },
     hotel('st-gili', 'Gili Air / Meno', 75, 4),
-    { id: 'bk-boot-padangbai', kind: 'boat', title: 'Boot Gili → Padang Bai + Fahrer zum Flughafen', stop: 'st-lbj1', auto: 'arr', bcat: 'Transport', note: 'Früh starten: Boote sind oft verspätet. Bis Labuan Bajo insgesamt ca. 6 Std.' },
-    { id: 'bk-flug-lbj', kind: 'flight', title: 'Flug Denpasar → Labuan Bajo', stop: 'st-lbj1', auto: 'arr', price: 160, cur: 'EUR', bcat: 'Flüge', note: S + '80 € p. P. pro Strecke (hin und zurück 154–161 $, Expedia 2026). Späten Flug wählen, ca. 1 Std. 15 min. Erst buchen, wenn der Tour-Termin steht.' },
-    hotel('st-lbj1', 'Labuan Bajo', 70, 1),
-    { id: 'bk-komodo', kind: 'activity', title: 'Komodo-Bootstour 3 Tage / 2 Nächte', stop: 'st-komodo', auto: 'stay', overnight: 1, price: 900, cur: 'EUR', bcat: 'Touren', note: S + '450 € p. P. inkl. Essen, dazu Parkgebühr und Trinkgeld für die Crew ca. 60 € p. P. Seit April 2026 Tageslimit 1.000 Besucher, die Genehmigung läuft über den Anbieter. Abholung meist am Hafen oder Hotel.' },
+    { id: 'bk-boot-padangbai', var: 'A', kind: 'boat', title: 'Boot Gili → Padang Bai + Fahrer zum Flughafen', stop: 'st-lbj1', auto: 'arr', bcat: 'Transport', note: 'Früh starten: Boote sind oft verspätet. Bis Labuan Bajo insgesamt ca. 6 Std.' },
+    { id: 'bk-flug-lbj', var: 'A', kind: 'flight', title: 'Flug Denpasar → Labuan Bajo', stop: 'st-lbj1', auto: 'arr', price: 160, cur: 'EUR', bcat: 'Flüge', note: S + '80 € p. P. pro Strecke (hin und zurück 154–161 $, Expedia 2026). Späten Flug wählen, ca. 1 Std. 15 min. Erst buchen, wenn der Tour-Termin steht.' },
+    hotel('st-lbj1', 'Labuan Bajo', 70, 1, 'A'),
+    { id: 'bk-komodo', var: 'A', kind: 'activity', title: 'Komodo-Bootstour 3 Tage / 2 Nächte', stop: 'st-komodo', auto: 'stay', overnight: 1, price: 900, cur: 'EUR', bcat: 'Touren', note: S + '450 € p. P. inkl. Essen, dazu Parkgebühr und Trinkgeld für die Crew ca. 60 € p. P. Seit April 2026 Tageslimit 1.000 Besucher, die Genehmigung läuft über den Anbieter. Abholung meist am Hafen oder Hotel.' },
     hotel('st-lbj2', 'Labuan Bajo (nach Tour)', 70, 1),
     { id: 'bk-flug-dps', kind: 'flight', title: 'Flug Labuan Bajo → Denpasar', stop: 'st-lbj2', auto: 'dep', price: 160, cur: 'EUR', bcat: 'Flüge', note: S + '80 € p. P.' },
-    { id: 'bk-transfer-uluwatu', kind: 'transfer', title: 'Fahrer Flughafen → Uluwatu', stop: 'st-uluwatu', auto: 'arr', bcat: 'Transport', note: 'Ca. 45 min.' },
+    { id: 'bk-transfer-uluwatu', var: 'A', kind: 'transfer', title: 'Fahrer Flughafen → Uluwatu', stop: 'st-uluwatu', auto: 'arr', bcat: 'Transport', note: 'Ca. 45 min.' },
     hotel('st-uluwatu', 'Uluwatu', 90, 3),
     { id: 'bk-kecak', kind: 'activity', title: 'Kecak-Tanz am Uluwatu-Tempel', stop: 'st-uluwatu', auto: 'arr', aoff: 1, bcat: 'Aktivitäten', atime: '18:00', note: 'Feuertanz zum Sonnenuntergang an den Klippen, täglich meist gegen 18 Uhr. Tickets vor Ort, früh da sein für gute Plätze. Auf die Affen aufpassen.' },
     { id: 'bk-transfer-heim', kind: 'transfer', title: 'Fahrer Uluwatu → Flughafen', stop: 'st-heim', auto: 'arr', bcat: 'Transport', note: 'Ca. 1 Std. Mindestens 3 Std. vor Abflug am Flughafen sein.' },
+    // Route B: Segeltörn, Nusa Lembongan
+    { id: 'bk-segel', var: 'B', kind: 'activity', title: 'Segeltörn Lombok → Labuan Bajo (4 Tage / 3 Nächte)', stop: 'st-segel', auto: 'stay', overnight: 1, price: 13000000, cur: 'IDR', bcat: 'Touren', note: 'Schätzung: Gruppenreise 3,6 bis 6,5 Mio. IDR p. P. (komodoresort.com, 2026), mit eigener Kabine eher am oberen Ende. Teils extra: Walhaie ca. 200.000 IDR p. P., Moyo oder Satonda 200.000 bis 275.000 IDR p. P. (komodoluxury.com), dazu Nationalpark und Trinkgeld für die Crew. Abholung und Abfahrtstag beim Anbieter klären.' },
+    { id: 'bk-boot-lembongan', var: 'B', kind: 'boat', title: 'Fahrer Flughafen → Sanur + Fast Boat nach Lembongan', stop: 'st-lembongan', auto: 'arr', bcat: 'Transport', note: 'Nach der Landung ca. 30 bis 45 min nach Sanur, Boot ca. 30 min. Flug aus Labuan Bajo möglichst vormittags.' },
+    hotel('st-lembongan', 'Nusa Lembongan', 75, 2, 'B'),
+    { id: 'bk-penida', var: 'B', kind: 'activity', title: 'Tagestour Nusa Penida: Mantas + Kelingking', stop: 'st-lembongan', auto: 'arr', aoff: 1, price: 140, cur: 'EUR', bcat: 'Aktivitäten', note: 'Schätzung 70 € p. P. Ab Lembongan gibt es Schnorcheltouren zur Manta Bay ab ca. 33 $ p. P., kombiniert mit Landtour (Kelingking, Angel Billabong, Broken Beach) deutlich mehr. Mantas sind nicht garantiert.' },
+    { id: 'bk-transfer-lembongan-ulu', var: 'B', kind: 'transfer', title: 'Fast Boat Lembongan → Sanur + Fahrer nach Uluwatu', stop: 'st-uluwatu', auto: 'arr', bcat: 'Transport', note: 'Boot ca. 30 min, Fahrt ca. 1 Std.' },
     { id: 'bk-rueckflug', kind: 'flight', title: 'Rückflug Denpasar → Düsseldorf', auto: 'tripEnd', overnight: 1, bcat: 'Flüge', note: 'Preis steckt im Hinflug (hin und zurück).' },
   ];
 
@@ -91,21 +103,29 @@ window.RP_SEED = (() => {
     ['st-gili', 3, 'chill', 'Strandtag'],
     ['st-gili', 4, 'chill', 'Strandtag, Sonnenuntergang auf der Westseite'],
     ['st-gili', 5, 'hl', 'Bootstour zu allen drei Gili-Inseln'],
-    ['st-lbj1', 1, 'travel', 'Fast Boat nach Padang Bai, Flug nach Labuan Bajo (späten Flug wählen, Boote sind oft verspätet)'],
-    ['st-lbj1', 2, 'chill', 'Höhle Batu Cermin, Sonnenuntergang am Hafen'],
-    ['st-komodo', 1, 'hl', 'Bootstour Tag 1: Padar, Pink Beach'],
-    ['st-komodo', 2, 'hl', 'Bootstour Tag 2: Komodowarane, Manta Point'],
-    ['st-komodo', 3, 'hl', 'Bootstour Tag 3: Schnorcheln an abgelegenen Riffen'],
-    ['st-lbj2', 1, 'hl', 'Letzter Bootstag: Schnorcheln, zurück in Labuan Bajo'],
+    ['st-lbj1', 1, 'travel', 'Fast Boat nach Padang Bai, Flug nach Labuan Bajo (späten Flug wählen, Boote sind oft verspätet)', 'A'],
+    ['st-lbj1', 2, 'chill', 'Höhle Batu Cermin, Sonnenuntergang am Hafen', 'A'],
+    ['st-komodo', 1, 'hl', 'Bootstour Tag 1: Padar, Pink Beach', 'A'],
+    ['st-komodo', 2, 'hl', 'Bootstour Tag 2: Komodowarane, Manta Point', 'A'],
+    ['st-komodo', 3, 'hl', 'Bootstour Tag 3: Schnorcheln an abgelegenen Riffen', 'A'],
+    ['st-lbj2', 1, 'hl', 'Letzter Bootstag: Schnorcheln, zurück in Labuan Bajo', 'A'],
     ['st-lbj2', 2, 'chill', 'Ausschlafen, Hafenpromenade'],
-    ['st-lembongan', 1, 'travel', 'Fast Boat ab Sanur (ca. 30 min)'],
-    ['st-lembongan', 2, 'hl', 'Schnorcheln mit Mantas, Devil\'s Tear'],
+    ['st-lembongan', 1, 'travel', 'Fast Boat ab Sanur (ca. 30 min)', 'A'],
+    ['st-lembongan', 2, 'hl', 'Schnorcheln mit Mantas, Devil\'s Tear', 'A'],
     ['st-lembongan', 3, 'chill', 'Mangroven per Kajak, Strand'],
-    ['st-uluwatu', 1, 'travel', 'Flug nach Bali, Anreise nach Uluwatu, Sonnenuntergang an den Klippen'],
+    ['st-uluwatu', 1, 'travel', 'Flug nach Bali, Anreise nach Uluwatu, Sonnenuntergang an den Klippen', 'A'],
     ['st-uluwatu', 2, 'hl', 'Strand (z. B. Bingin oder Melasti), abends Kecak-Tanz am Uluwatu-Tempel'],
     ['st-uluwatu', 3, 'chill', 'Strandtag oder Bali Wake Park'],
     ['st-uluwatu', 4, 'chill', 'Beach Club, Massage'],
     ['st-heim', 1, 'travel', 'Ausschlafen, packen, abends Rückflug'],
+    // Route B
+    ['st-segel', 1, 'travel', 'Abholung, Ablegen in Lombok, Schnorcheln bei Kenawa, Sonnenuntergang an Deck', 'B'],
+    ['st-segel', 2, 'hl', 'Früh: Walhaie in der Saleh-Bucht, danach Satonda (Kratersee) oder Moyo (Wasserfall Mata Jitu)', 'B'],
+    ['st-segel', 3, 'hl', 'Komodo: Warane mit Ranger, Pink Beach, Schnorcheln', 'B'],
+    ['st-lbj2', 1, 'hl', 'Padar zum Sonnenaufgang, Manta Point, nachmittags Ankunft in Labuan Bajo', 'B', 'b'],
+    ['st-lembongan', 1, 'travel', 'Flug nach Bali, Fahrer nach Sanur, Fast Boat nach Lembongan, abends Devil\'s Tear', 'B', 'b'],
+    ['st-lembongan', 2, 'hl', 'Tagestour Nusa Penida: Schnorcheln mit Mantas, Kelingking Beach', 'B', 'b'],
+    ['st-uluwatu', 1, 'travel', 'Boot zurück nach Sanur, Fahrer nach Uluwatu, Sonnenuntergang an den Klippen', 'B', 'b'],
   ];
 
   // Wunschliste: Name, Station, Art, Dauer (Std.), Kartensuche, Tipp
@@ -138,12 +158,16 @@ window.RP_SEED = (() => {
     ['Bali Wake Park', 'st-uluwatu', 'Abenteuer', 3, 'Bali Wake Park', 'Cable-Park in Benoa mit Kickern und Rails. Vorher prüfen, ob geöffnet.'],
     ['Seafood-Dinner am Strand von Jimbaran', 'st-uluwatu', 'Essen', 2, 'Jimbaran Beach Bali', ''],
     ['Balinesische Massage', 'st-uluwatu', 'Entspannung', 1.5, '', ''],
+    ['Walhaie in der Saleh-Bucht', 'st-segel', 'Wasser', 2, 'Saleh Bay Sumbawa', 'Am aktivsten um Neumond. Fischer füttern die Tiere, das ist umstritten.', 'B'],
+    ['Kratersee auf Satonda', 'st-segel', 'Natur', 1.5, 'Satonda Island', 'Salzwassersee im Krater einer Vulkaninsel'],
+    ['Wasserfall Mata Jitu auf Moyo', 'st-segel', 'Natur', 2, 'Mata Jitu Waterfall Moyo Island', ''],
+    ['Kelingking Beach auf Nusa Penida', 'st-lembongan', 'Natur', 3, 'Kelingking Beach Nusa Penida', 'Aussicht auf die Klippe in T-Rex-Form. Der Abstieg zum Strand ist steil und anstrengend.'],
   ];
 
   // Listen. To-dos: [Text, Kategorie, Tage vor Abflug, Notiz]
   const before = [
     ['Langstreckenflug buchen', 'Flüge', 240, 'Preisalarm setzen, September meist günstiger als August. https://www.google.com/travel/flights'],
-    ['Komodo-Bootstour buchen', 'Touren', 180, 'Seit April 2026 Tageslimit 1.000 Besucher, die Genehmigung läuft über den Anbieter.'],
+    ['Komodo-Bootstour buchen', 'Touren', 180, 'Seit April 2026 Tageslimit 1.000 Besucher, die Genehmigung läuft über den Anbieter.', 'A'],
     ['Unterkünfte Gili und Uluwatu buchen', 'Unterkunft', 150, 'Die beliebtesten Orte zuerst, auf kostenlose Stornierung achten.'],
     ['Inlandsflüge Bali ↔ Labuan Bajo buchen', 'Flüge', 120, 'Erst wenn der Tour-Termin steht. Hinflug am Nachmittag (Boote oft verspätet).'],
     ['Restliche Unterkünfte buchen', 'Unterkunft', 120, 'Sidemen, Amed, Labuan Bajo (+ optionale Stationen).'],
@@ -161,6 +185,8 @@ window.RP_SEED = (() => {
     ['Kreditkarten fürs Ausland freischalten, etwas Bargeld', 'Geld', 3, 'Zwei verschiedene Karten, getrennt aufbewahren.'],
     ['Zuhause: Pflanzen, Post, Schlüssel', 'Zuhause', 2, ''],
     ['Online-Check-in Hinflug', 'Flüge', 1, ''],
+    ['Segeltörn Lombok → Labuan Bajo buchen', 'Touren', 180, 'Anbieter mit eigener Kabine wählen, aktuelle Bewertungen lesen. Abfahrtstage (z. B. Mi und Sa) mit den Gili-Nächten abgleichen.', 'B'],
+    ['Unterkünfte in Labuan Bajo nach dem Erdbeben prüfen', 'Unterkunft', 120, 'Beim Beben (Stärke 7,7) am 15.8.2026 wurden mehrere Hotels in Labuan Bajo beschädigt. Zustand und neue Bewertungen prüfen.'],
   ];
   // Packliste: [Text, Kategorie, Menge, Gepäck (H = Handgepäck, K = Koffer), gemeinsam?, Tipp]
   const pack = [
@@ -220,10 +246,12 @@ window.RP_SEED = (() => {
   // Unterwegs: [Text, Kategorie, Tage vor Rückkehr oder null, Notiz]
   const road = [
     ['Bargeld abheben (Rupiah, kleine Scheine)', 'Geld', null, 'Für Warungs, Boote, Parkgebühren und Trinkgeld.'],
-    ['Fast Boat ab Gili am Vortag bestätigen', 'Transport', null, ''],
-    ['Trinkgeld für die Komodo-Crew bereithalten', 'Geld', null, ''],
+    ['Fast Boat ab Gili am Vortag bestätigen', 'Transport', null, '', 'A'],
+    ['Trinkgeld für die Komodo-Crew bereithalten', 'Geld', null, 'Auch auf dem Segeltörn üblich.'],
     ['Wäsche waschen lassen', 'Sonstiges', null, 'Nach etwa einer Woche, z. B. auf Gili.'],
     ['Online-Check-in Rückflug', 'Flüge', 2, ''],
+    // Neue Einträge immer ans Ende: die IDs hängen an der Position
+    ['Abholung für den Segeltörn am Vortag bestätigen', 'Transport', null, '', 'B'],
   ];
 
   // Infos und Notfall
@@ -281,6 +309,13 @@ window.RP_SEED = (() => {
       'Schaut mal auf den 50.000-Rupiah-Schein: Dort ist der Nationalpark abgebildet.',
     ], food: 'An Bord kocht die Crew. Frischer Fisch und Nasi Goreng zum Sonnenuntergang.' },
     'st-lbj2': { geo: [-8.496, 119.888], clim: 'flores' },
+    'st-segel': { geo: [-8.28, 117.62], clim: 'flores', facts: [
+      'Die Route führt an der Nordküste Sumbawas entlang in den Komodo-Nationalpark. Zwischen Lombok und Sumbawa kann die See rau sein: Mittel gegen Reiseübelkeit griffbereit halten.',
+      'Satonda ist eine Vulkaninsel mit einem Salzwassersee mitten im Krater.',
+      'In der Saleh-Bucht sieht man Walhaie das ganze Jahr, am aktivsten sind sie um Neumond. Sie kommen zu den Plattformen der Fischer, die sie mit Garnelen füttern. Das ist umstritten.',
+      'Auf Moyo lockt der Wasserfall Mata Jitu mit Becken zum Baden.',
+      'Am Ende warten die Komodo-Klassiker: Warane, Pink Beach, Padar und Manta Point. Mehr dazu bei der Station Komodo im Original.',
+    ], food: 'An Bord kocht die Crew. Wasser, Snacks und etwas Bargeld für Extras mitnehmen.', src: 'komodoresort.com, aman.com, weseektravel.com (Anbieterangaben)' },
     'st-lembongan': { geo: [-8.68, 115.45], clim: 'sued', facts: [
       'Liegt rund 12 km vor Bali in der Badung-Straße und gehört mit Nusa Penida und Ceningan zum Bezirk Klungkung.',
       'Seit 1982 wird hier Seetang angebaut. Mit dem Tourismus verschwand der Anbau fast, während der Pandemie ab 2020 kehrten viele Familien zu den Feldern im Wasser zurück.',
@@ -306,6 +341,15 @@ window.RP_SEED = (() => {
   const islets = [[-8.351, 116.038, 1.4], [-8.351, 116.058, 1.0], [-8.36, 116.08, 1.1], [-8.678, 115.447, 2.2], [-8.703, 115.468, 1.2]];
   const home = { name: 'Düsseldorf', geo: [51.29, 6.77] };
   // Version der Startdaten: Unveränderte Einträge werden bei neuer Version aktualisiert, eure Änderungen bleiben.
-  return { v: 2, trip, stops, legs, books, plan, wish, before, pack, docs, road, infos, places, clim, islets, home,
+  // Kartenpfade für Wege, die nicht geradeaus gehen: 'von>nach' → Wegpunkte [Breite, Länge]
+  const legPaths = {
+    'st-gili>st-segel': [[-8.25, 116.4], [-8.3, 116.75], [-8.48, 116.84]],
+    'st-segel>st-lbj2': [[-8.06, 117.75], [-8.05, 118.6], [-8.2, 119.1], [-8.45, 119.5], [-8.62, 119.5], [-8.66, 119.58]],
+  };
+  const variants = {
+    A: { name: 'Original', diff: ['Fahrtag Gili → Padang Bai → Flug nach Labuan Bajo (ca. 6 Std.)', '3-Tage-Komodo-Tour ab Labuan Bajo', 'Gili 4 Nächte, Uluwatu 3 Nächte'] },
+    B: { name: '⛵ Segeltörn', diff: ['Kein Fahrtag: Der Törn startet auf Lombok und endet in Labuan Bajo', 'Zusätzlich Walhaie, Satonda oder Moyo', 'Ein Inlandsflug weniger', 'Nusa Lembongan mit Penida-Tour (Mantas, Kelingking)', 'Gili 3, Uluwatu 2 Nächte · 3 Nächte an Bord, einfacher als im Hotel', 'Qualität der Boote schwankt stark'] },
+  };
+  return { v: 3, trip, stops, legs, legPaths, variants, books, plan, wish, before, pack, docs, road, infos, places, clim, islets, home,
     sources: { clim: 'weather2travel.com, langjährige Mittelwerte', facts: 'Wikipedia, Wikivoyage, UNESCO, indonesia.travel (eigene Zusammenfassung, Stand Nov. 2026)' } };
 })();

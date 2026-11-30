@@ -22,6 +22,15 @@ Reisebegleiter für Tom und Susanna als Android-App. Funktioniert offline, die D
 
 `src/seed.js` enthält die geplante Reise (Abflug Sa 4.9.2027, 20 Nächte): Stationen mit Wegen, Tagesprogramm, Platzhalter-Buchungen mit Preisschätzungen (Mittelklasse), To-dos mit Fristen relativ zum Abflug, Packliste, Dokumente, Notfall-Infos, Sprachführer und Budgetplan (7.275 €). Geladen wird beim ersten Start oder unter Einstellungen. Feste IDs und Zeitstempel = Version der Startdaten sorgen dafür, dass beide Handys identische Einträge haben und eigene Änderungen immer gewinnen. Bei einer neuen Version (`v` in `seed.js`) werden nur Felder aktualisiert, die ihr nie geändert habt. Platzhalter-Buchungen (Status „Idee“) und das Tagesprogramm wandern mit, wenn sich Abflug oder Nächte ändern.
 
+## Routenvarianten
+
+Zwei Routen im selben Datenbestand, umschaltbar unter Route (gilt für beide Handys nach dem Abgleich):
+
+- **Original**: Gili → Fahrtag nach Labuan Bajo → 3-Tage-Komodo-Tour → Uluwatu (Budget 7.275 €)
+- **⛵ Segeltörn**: Gili → 4 Tage / 3 Nächte Segeltörn Lombok → Labuan Bajo (Walhaie, Satonda/Moyo, Komodo) → Nusa Lembongan mit Penida-Tour → Uluwatu (Budget 6.709 €)
+
+Einträge mit `var: 'A'` oder `var: 'B'` gehören nur zu einer Route und werden in der anderen ausgeblendet, nicht gelöscht. Gemeinsame Stationen können für B eigene Nächte haben (`nightsB`), jede Route hat einen eigenen Budgetplan (`bplan` / `bplanB`). „Vergleichen“ stellt Nächte, Fahrzeit, Highlight-Tage und Kosten beider Routen gegenüber. Neue Einträge in den Listen von `seed.js` immer ans Ende hängen: die IDs hängen an der Position.
+
 ## Abgleich
 
 - Direkt per Nearby Connections (Bluetooth + WLAN Direct), ohne Internet: `android/app/src/main/java/.../NearbySyncPlugin.java`
