@@ -1,0 +1,76 @@
+11-30 19:17:42.851   491   548 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~Oh4bmMY86vu_dSnJRYb5Xw==/de.schrewe.reiseplaner-9uExuTjrlc-uxA5wy3gHxw==/base.apk pkg=de.schrewe.reiseplaner isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~Oh4bmMY86vu_dSnJRYb5Xw==/de.schrewe.reiseplaner-9uExuTjrlc-uxA5wy3gHxw==/oat classLoaderContext=PCL[]{}
+11-30 19:17:42.851   419   419 V installd: DexInv: --- BEGIN '/data/app/~~Oh4bmMY86vu_dSnJRYb5Xw==/de.schrewe.reiseplaner-9uExuTjrlc-uxA5wy3gHxw==/base.apk' ---
+11-30 19:17:42.918  5404  5404 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~Oh4bmMY86vu_dSnJRYb5Xw==/de.schrewe.reiseplaner-9uExuTjrlc-uxA5wy3gHxw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+11-30 19:17:43.584   419   419 V installd: DexInv: --- END '/data/app/~~Oh4bmMY86vu_dSnJRYb5Xw==/de.schrewe.reiseplaner-9uExuTjrlc-uxA5wy3gHxw==/base.apk' (success) ---
+11-30 19:17:43.588   491   548 V BackupManagerService: [UserID:0] restoreAtInstall pkg=de.schrewe.reiseplaner token=1 restoreSet=0
+11-30 19:17:43.629  1459  1459 I MediaProvider: Invalidating LocalCallingIdentity cache for package de.schrewe.reiseplaner. Reason: package android.intent.action.PACKAGE_ADDED
+11-30 19:17:43.633  1466  1466 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) }
+11-30 19:17:43.642   690   690 D AvrcpMediaPlayerList: Name of package changed: de.schrewe.reiseplaner
+11-30 19:17:43.646   491  2277 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+11-30 19:17:43.649   491   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-30 19:17:43.649   491   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+11-30 19:17:43.649   491   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-30 19:17:43.649   491   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+11-30 19:17:43.649   491   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+11-30 19:17:43.732  1147  5425 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-30 19:17:43.750  1147  5422 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-30 19:17:43.789  1852  5443 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:de.schrewe.reiseplaner flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+11-30 19:17:43.813  1852  5443 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://4rzpInK3Nwh9zzdga1kgazwjLEO97EZM9o9Jkbv97n4H7mF-wbP9PPP7axrXC7db3q84oyvYjRqOVo5nZdkeyw==@de.schrewe.reiseplaner/ was not found. Marking affiliation data as stale...
+11-30 19:17:43.905   491  2077 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=de.schrewe.reiseplaner/.MainActivity} from uid 2000
+11-30 19:17:43.986   491   533 I ActivityManager: Start proc 5458:de.schrewe.reiseplaner/u0a167 for pre-top-activity {de.schrewe.reiseplaner/de.schrewe.reiseplaner.MainActivity}
+11-30 19:17:44.149   491   533 I ActivityManager: Start proc 5486:com.google.android.webview:webview_service/u0a145 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+11-30 19:17:44.156  5458  5458 I TetheringManager: registerTetheringEventCallback:de.schrewe.reiseplaner
+11-30 19:17:44.180  5458  5458 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/de.schrewe.reiseplaner/cache/WebView/Crashpad: No such file or directory (2)
+11-30 19:17:44.183   491   533 I ActivityManager: Start proc 5495:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {de.schrewe.reiseplaner/org.chromium.content.app.SandboxedProcessService0:0}
+11-30 19:17:44.249   491  1639 D ConnectivityService: requestNetwork for uid/pid:10167/5458 NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: de.schrewe.reiseplaner] ]
+11-30 19:17:44.249  1029  1029 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: de.schrewe.reiseplaner] ] with score 60 and providerId 3
+11-30 19:17:44.249   491   639 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: de.schrewe.reiseplaner] ] with score 60 and providerId 3
+11-30 19:17:44.249   491   639 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: de.schrewe.reiseplaner] ] with score 60 and providerId 3
+11-30 19:17:44.272  5458  5458 D Capacitor: Starting BridgeActivity
+11-30 19:17:44.277  5458  5458 D Capacitor: Registering plugin instance: CapacitorCookies
+11-30 19:17:44.278  5458  5458 D Capacitor: Registering plugin instance: WebView
+11-30 19:17:44.278  5458  5458 D Capacitor: Registering plugin instance: CapacitorHttp
+11-30 19:17:44.279  5458  5458 D Capacitor: Registering plugin instance: SystemBars
+11-30 19:17:44.279  5458  5458 D Capacitor: Registering plugin instance: NearbySync
+11-30 19:17:44.280  5458  5458 D Capacitor: Registering plugin instance: App
+11-30 19:17:44.280  5458  5458 D Capacitor: Registering plugin instance: Filesystem
+11-30 19:17:44.281  5458  5458 D Capacitor: Registering plugin instance: LocalNotifications
+11-30 19:17:44.289  5458  5458 D Capacitor: Registering plugin instance: Share
+11-30 19:17:44.301  5458  5458 W Capacitor: Unable to read file at path public/plugins
+11-30 19:17:44.301  5458  5458 D Capacitor: Loading app at https://localhost
+11-30 19:17:44.333  5458  5458 D Capacitor: App started
+11-30 19:17:44.333  5458  5458 D Capacitor/AppPlugin: Firing change: true
+11-30 19:17:44.333  5458  5458 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+11-30 19:17:44.333  5458  5458 D Capacitor/AppPlugin: No listeners found for event appStateChange
+11-30 19:17:44.334  5458  5458 D Capacitor: App resumed
+11-30 19:17:44.360  5458  5508 D Capacitor: Handling local request: https://localhost/
+11-30 19:17:44.588   491   531 D ArtManagerInternalImpl: /data/misc/iorapd/de.schrewe.reiseplaner/5/de.schrewe.reiseplaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+11-30 19:17:44.623   491   531 I ActivityTaskManager: Displayed de.schrewe.reiseplaner/.MainActivity: +674ms
+11-30 19:17:44.883  5458  5458 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+11-30 19:17:44.883  5458  5458 I chatty  : uid=10167(de.schrewe.reiseplaner) identical 1 line
+11-30 19:17:44.883  5458  5458 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+11-30 19:17:44.897  5458  5508 D Capacitor: Handling local request: https://localhost/vendor/capacitor.js
+11-30 19:17:44.899  5458  5506 D Capacitor: Handling local request: https://localhost/vendor/synapse.js
+11-30 19:17:44.901  5458  5503 D Capacitor: Handling local request: https://localhost/vendor/notifications.js
+11-30 19:17:44.901  5458  5501 D Capacitor: Handling local request: https://localhost/vendor/share.js
+11-30 19:17:44.902  5458  5510 D Capacitor: Handling local request: https://localhost/vendor/filesystem.js
+11-30 19:17:44.906  5458  5510 D Capacitor: Handling local request: https://localhost/vendor/app.js
+11-30 19:17:44.906  5458  5510 D Capacitor: Handling local request: https://localhost/seed.js
+11-30 19:17:44.906  5458  5510 D Capacitor: Handling local request: https://localhost/mapdata.js
+11-30 19:17:45.115  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-30 19:17:45.117  5458  5458 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 6032074, pluginId: App, methodName: addListener
+11-30 19:17:45.117  5458  5458 V Capacitor: callback: 6032074, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+11-30 19:17:45.117  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-30 19:17:45.117  5458  5458 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 6032075, pluginId: App, methodName: addListener
+11-30 19:17:45.117  5458  5458 V Capacitor: callback: 6032075, pluginId: App, methodName: addListener, methodData: {"eventName":"resume"}
+11-30 19:17:45.118  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-30 19:17:45.118  5458  5458 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 6032076, pluginId: App, methodName: getInfo
+11-30 19:17:45.118  5458  5458 V Capacitor: callback: 6032076, pluginId: App, methodName: getInfo, methodData: {}
+11-30 19:17:45.175  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 337 - Msg: {"name":"Reiseplaner","id":"de.schrewe.reiseplaner","build":"5","version":"0.4.5"}
+11-30 19:17:45.184  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 3130 - Msg: AT_READY plugins=App,SystemBars,LocalNotifications,CapacitorCookies,WebView,Filesystem,Share,CapacitorHttp,NearbySync nearby=true
+11-30 19:17:45.184  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-30 19:17:45.185  5458  5458 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 6032077, pluginId: LocalNotifications, methodName: getPending
+11-30 19:17:45.185  5458  5458 V Capacitor: callback: 6032077, pluginId: LocalNotifications, methodName: getPending, methodData: {}
+11-30 19:17:45.201  5458  5510 D Capacitor: Handling local request: https://localhost/favicon.ico
+11-30 19:17:45.902  5458  5458 I Capacitor/Console: File: https://localhost/ - Line 337 - Msg: {"notifications":[]}
+11-30 19:17:48.974   420  5454 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/de.schrewe.reiseplaner/5/de.schrewe.reiseplaner.MainActivity/raw_traces/1796066268972469506.perfetto_trace.pb
